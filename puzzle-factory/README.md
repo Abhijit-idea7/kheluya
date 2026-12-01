@@ -14,7 +14,7 @@ Builds the daily puzzle files (one self-contained HTML per day) from the live te
 | `gens.py` | Generators and checkers: अक्षर-सुडोकू (unique solution), शब्दशोध (each word exactly once, 8 directions), रिक्षा कोंडी (exact minimum moves), काडी हलवा (one answer only), तर्क-तक्ता (one answer only), नदी पार. |
 | `test.py` | Opens every built file in Chrome with the site's real bridge script, solves it through the screen and checks that "completed" reaches the site with time, mistakes and hints. |
 
-The month's content (`content.py`) and generated grids (`data/*.json`) are kept out of this public repo so answers are not visible before the puzzles go live. They are saved in the claude.ai project "chala _ kheluya".
+The month's content (`content.py`) and generated grids (`data/*.json`) are kept out of this public repo so answers are not visible before the puzzles go live. Each month's answer keys are written into that month's plan in the claude.ai project "chala _ kheluya"; to fix a built puzzle later, edit its HTML directly.
 
 ## Make a month
 
