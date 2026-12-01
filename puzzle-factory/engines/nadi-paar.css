@@ -1,0 +1,17 @@
+#game { width: 100%; }
+.np-title { margin: 0; font-family: var(--display); font-size: 1.35rem; text-align: center; }
+.np-rules { margin: 0; padding: 8px 12px 8px 1.8rem; background: var(--card); border: 2px solid var(--line); border-radius: 14px; display: flex; flex-direction: column; gap: 3px; font-size: .95rem; }
+.np-scene { display: grid; grid-template-columns: 1fr 1.15fr 1fr; border-radius: 16px; overflow: hidden; border: 5px solid #2c4a2a; min-height: 15rem; }
+.np-bank { background: #7fb069; padding: 8px 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.np-bank.r { background: #8fbf73; }
+.np-river { background: repeating-linear-gradient(180deg, #3f8fd0 0 14px, #4a9be0 14px 28px); display: flex; align-items: center; padding: 6px 4px; }
+.np-boatwrap { width: 100%; display: flex; justify-content: flex-start; transition: justify-content .3s; }
+.np-boatwrap.right { justify-content: flex-end; }
+.np-boat { min-width: 5.5rem; min-height: 5.2rem; background: #8a5a2b; border: 3px solid #5a3815; border-radius: 6px 6px 40px 40px; padding: 6px 4px 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.np-empty { color: #f3e2c6; font-size: .8rem; font-weight: 700; margin: auto 0; }
+.np-t { width: 100%; max-width: 6.2rem; min-height: 3rem; border: 2px solid rgba(0,0,0,.25); border-radius: 12px; background: #fffaf0; color: #10233f; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 3px 4px; cursor: pointer; font: 700 .95rem var(--body); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.np-t .ic { font-size: 1.45rem; line-height: 1; }
+.np-t.hint { outline: 4px solid #ffd54a; outline-offset: 1px; }
+.np-boat .np-t { max-width: 5.6rem; }
+.np-stat { display: flex; justify-content: space-between; font-weight: 700; color: var(--muted); }
+.np-go { width: 100%; }

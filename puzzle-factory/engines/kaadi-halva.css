@@ -1,0 +1,17 @@
+#game { width: 100%; }
+.kh-rule { margin: 0; text-align: center; font-weight: 800; font-size: 1.1rem; color: var(--ink); }
+.kh-wrap { background: #233a2f; border: 6px solid #13241c; border-radius: 16px; padding: 14px 8px; }
+#khBoard { display: block; width: 100%; height: auto; max-height: 46vh; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.kh-s .hit { stroke: transparent; stroke-width: 24; stroke-linecap: round; cursor: pointer; pointer-events: stroke; }
+.kh-s .wood { stroke: #e2b15c; stroke-width: 7; stroke-linecap: round; pointer-events: none; }
+.kh-s .head { fill: #d63b2b; pointer-events: none; }
+.kh-s.off .wood { stroke: rgba(255,255,255,.07); stroke-width: 4; stroke-dasharray: 3 7; }
+.kh-s.off .head { display: none; }
+.kh-s.off.can .wood { stroke: rgba(255,230,150,.55); stroke-dasharray: 5 5; }
+.kh-s.pick .wood { stroke: #ffd54a; stroke-width: 9; filter: drop-shadow(0 0 6px #ffd54a); }
+.kh-s.hsrc .wood { stroke: #ff6b5a; stroke-width: 9; }
+.kh-s.hdst .wood { stroke: #ffd54a; stroke-width: 6; stroke-dasharray: none; opacity: 1; }
+.kh-s.fixed .hit { pointer-events: none; cursor: default; }
+.kh-s.fixed .wood { stroke: #cfa25a; }
+#khBoard.solved .kh-s.on .wood { stroke: #8fe39a; }
+#khBoard.solved .kh-s.off .wood { stroke: transparent; }
