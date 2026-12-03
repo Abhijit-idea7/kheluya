@@ -7,7 +7,7 @@ import { doneIds, markDone, touchPuzzle } from '@/lib/progress';
 import { randomUnplayed } from '@/lib/next';
 import MenuButton from '@/components/MenuButton';
 import ReminderSheet from '@/components/ReminderSheet';
-import { shouldAsk } from '@/lib/push';
+import { finishOffer } from '@/lib/push';
 import { myTime, saveMyTime } from '@/lib/myTimes';
 import { formatDuration, istToday, mrDigits, prettyDate } from '@/lib/dates';
 import { publicFileUrl } from '@/lib/supabase';
@@ -48,7 +48,7 @@ export default function KhelPage({ num, today = false }: { num: number; today?: 
   const settingsRef = useRef<Record<string, unknown> | null>(null);
   settingsRef.current = settings;
   // Daily reminder: offered in a floating card after a fresh finish (see lib/push for when)
-  const [askRemind, setAskRemind] = useState(false);
+  const [askRemind, setAskRemind] = useState<'remind' | 'community' | null>(null);
   const fest = festivalFrom(settings);
   const [showFest, setShowFest] = useState(false);
   const festShownRef = useRef(false);
@@ -207,7 +207,8 @@ export default function KhelPage({ num, today = false }: { num: number; today?: 
         setNudge(false);
         markDone(pid);
         offerNext();
-        shouldAsk(settingsRef.current?.push_on === true).then((ok) => ok && setAskRemind(true));
+        // a moment to enjoy the result first, then the small strip
+        finishOffer(settingsRef.current?.push_on === true, communityRef.current).then((k) => k && setTimeout(() => setAskRemind(k), 2500));
         if (!startedSent) {
           startedSent = true;
           track({ puzzle_id: pid, session_id: sessionId, event: 'started' });
@@ -385,7 +386,7 @@ export default function KhelPage({ num, today = false }: { num: number; today?: 
         </div>
       )}
 
-      {askRemind && !nudge && <ReminderSheet time={settings?.push_time} onClose={() => setAskRemind(false)} />}
+      {askRemind && !nudge && <ReminderSheet kind={askRemind} time={settings?.push_time} href={community} onClose={() => setAskRemind(null)} />}
 
       {showFest && <FestivalGreeting text={fest.text} sound={fest.sound} onDone={endFest} />}
 

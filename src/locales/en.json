@@ -307,7 +307,9 @@
     "body": "A new puzzle on your WhatsApp every morning. Only puzzles, nothing else.",
     "cta": "Join on WhatsApp",
     "finishTitle": "Want tomorrow's puzzle on WhatsApp?",
-    "footer": "WhatsApp community"
+    "footer": "WhatsApp community",
+    "short": "Get the daily puzzle on WhatsApp?",
+    "join": "Join"
   },
   "home2": {
     "greetMorning": "Good morning!",
@@ -465,7 +467,9 @@
     "error": "Couldn't switch it on right now. Try again later from the menu.",
     "menu": "Daily reminder",
     "on": "On",
-    "off": "Off"
+    "off": "Off",
+    "short": "Remind you of tomorrow's puzzle at {{when}}?",
+    "yesShort": "Yes"
   },
   "shop": {
     "title": "Shop",

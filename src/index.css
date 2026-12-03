@@ -87,6 +87,12 @@ html.text-large {
   @keyframes pop-in {
     from { transform: scale(0.9) rotate(-2deg); opacity: 0; }
     to { transform: scale(1) rotate(0); opacity: 1; }
+  }  .slide-up {
+    animation: ck-up 0.35s ease-out both;
+  }
+  @keyframes ck-up {
+    from { transform: translateY(120%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
   }
 }
 

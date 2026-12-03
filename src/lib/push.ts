@@ -8,8 +8,9 @@ import { mrDigits } from '@/lib/dates';
 const STATE_KEY = 'ck-push'; // 'on' | 'off'
 const ASKS_KEY = 'ck-push-asks'; // how many times the floating card was shown
 const ASKED_AT_KEY = 'ck-push-asked-at';
-const MAX_ASKS = 3;
-const ASK_GAP_MS = 7 * 86400000;
+const MAX_ASKS = 4;
+const ASK_GAP_MS = 3 * 86400000;
+const JOINED_KEY = 'ck-community-joined';
 
 export type PushStatus = 'on' | 'off' | 'blocked' | 'unsupported';
 
@@ -131,18 +132,29 @@ export async function myEndpoint(): Promise<string | null> {
 }
 
 /**
- * The floating card after a finish: only for players who have solved on 2+ different days, at most 3 times,
- * at least 7 days apart, and never once they said yes or blocked notifications.
+ * The small strip after a finish (from the very first finish):
+ * - "remind": the daily notification, where this phone can take it and it is not on or blocked;
+ * - "community": not used for now — the finish card inside the puzzle already offers the WhatsApp community;
+ * - null: nothing.
+ * At most 4 times, at least 3 days apart, never on the same day twice.
  */
-export async function shouldAsk(settingOn: boolean): Promise<boolean> {
-  if (!settingOn || !pushSupported()) return false;
-  const days = new Set(Object.values(doneAt()).map((ms) => istDay(ms)));
-  if (days.size < 2) return false;
+export async function finishOffer(settingOn: boolean, communityHref: string): Promise<'remind' | 'community' | null> {
+  if (Object.keys(doneAt()).length < 1) return null;
   const asks = Number(ls.get(ASKS_KEY) || 0);
   const last = Number(ls.get(ASKED_AT_KEY) || 0);
-  if (asks >= MAX_ASKS || Date.now() - last < ASK_GAP_MS) return false;
-  if ((await pushStatus()) !== 'off') return false;
-  return !!(await publicKey());
+  if (asks >= MAX_ASKS || Date.now() - last < ASK_GAP_MS) return null;
+  if (settingOn && pushSupported() && (await pushStatus()) === 'off' && (await publicKey())) return 'remind';
+  void communityHref;
+  return null;
+}
+
+/** Kept for older callers: true when the reminder strip should show. */
+export async function shouldAsk(settingOn: boolean): Promise<boolean> {
+  return (await finishOffer(settingOn, '')) === 'remind';
+}
+
+export function noteJoined(): void {
+  ls.set(JOINED_KEY, '1');
 }
 
 export function noteAsked(): void {
