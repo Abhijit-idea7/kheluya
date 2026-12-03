@@ -996,9 +996,33 @@ function Sources() {
 
 export default function AdminStats() {
   const [more, setMore] = useState(false);
+  // Bring the summary tables up to the minute first (fast: only today and yesterday are recounted).
+  // If the summaries are not set up yet, carry on with whatever the database has.
+  const [ready, setReady] = useState(false);
+  const [keep, setKeep] = useState<number | null>(null);
+  useEffect(() => {
+    supabase!.rpc('admin_stats_refresh').then(({ data }) => {
+      const v = Array.isArray(data) ? (data[0] as Record<string, unknown>)?.admin_stats_refresh : data;
+      if (v && typeof v === 'object' && 'keep_days' in v) setKeep(Number((v as { keep_days: number }).keep_days));
+      setReady(true);
+    }, () => setReady(true));
+  }, []);
+  if (!ready) {
+    return (
+      <div>
+        <h1 className="text-3xl">Stats</h1>
+        <p className="mt-4 animate-pulse">Updating today’s numbers…</p>
+      </div>
+    );
+  }
   return (
     <div>
       <h1 className="text-3xl">Stats</h1>
+      {keep !== null && (
+        <p className="mt-1 text-sm text-ink/60">
+          Daily totals, returning players and puzzle totals are kept for every day. Visit-by-visit detail (time of day, sources, community and shop visits) is kept for the last {keep} days — see Settings → Storage.
+        </p>
+      )}
       <div className="mt-4">
         <SimpleStats />
       </div>

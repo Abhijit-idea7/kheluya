@@ -131,6 +131,59 @@ export default function AdminSettings() {
         <button className={btnPrimary} onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save settings'}</button>
         {msg && <span className="font-bold">{msg}</span>}
       </div>
+      <StorageCard />
     </div>
+  );
+}
+
+type Storage = {
+  database: string; raw_events: number; raw_size: string; oldest_raw: string | null; summary_days: number;
+  players: number; summary_size: string; keep_days: number; last_cleanup: string | null;
+};
+
+/** How much the database holds, and how long visit-by-visit detail is kept. */
+export function StorageCard() {
+  const [s, setS] = useState<Storage | null>(null);
+  const [keep, setKeep] = useState(30);
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    supabase!.rpc('admin_storage').then(({ data, error }) => {
+      if (error) return setErr(error.message.includes('admin_storage') ? 'Storage: the database step has not been applied yet.' : error.message);
+      const v = (Array.isArray(data) ? (data[0] as Record<string, unknown>)?.admin_storage : data) as Storage;
+      setS(v);
+      setKeep(v.keep_days);
+    });
+  }, []);
+  const save = async () => {
+    setMsg('');
+    const { error } = await supabase!.from('site_settings').upsert([{ key: 'stats_keep_days', value: keep, updated_at: new Date().toISOString() }], { onConflict: 'key' });
+    setMsg(error ? error.message : `Saved. From tonight, detail older than ${keep} days is removed (the daily totals stay).`);
+  };
+  if (err) return <Card className="mt-8"><p className="font-bold text-[#8A1C14]">{err}</p></Card>;
+  if (!s) return null;
+  return (
+    <Card className="mt-8 grid gap-3">
+      <h2 className="text-xl font-bold">Storage</h2>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+        <dt className="font-bold">Whole database</dt><dd>{s.database}</dd>
+        <dt className="font-bold">Visit-by-visit detail</dt><dd>{s.raw_events.toLocaleString('en-IN')} rows · {s.raw_size}{s.oldest_raw ? ` · from ${s.oldest_raw}` : ''}</dd>
+        <dt className="font-bold">Summaries (kept forever)</dt><dd>{s.summary_days} days · {s.players.toLocaleString('en-IN')} players · {s.summary_size}</dd>
+        <dt className="font-bold">Last clean-up</dt><dd>{s.last_cleanup ?? 'not yet'}</dd>
+      </dl>
+      <p className="text-sm text-ink/60">
+        Every night the site saves each day’s totals, then removes visit-by-visit detail older than the number of days below, and unfinished-checkout records older than 30 days.
+        Orders, invoices, sign-ups, messages and puzzles are never removed. Fewer days = a smaller, faster database; the time-of-day, sources, community and shop-visit charts only go back that far.
+      </p>
+      <Field label="Keep visit-by-visit detail for">
+        <select className={`${input} !w-auto`} value={keep} onChange={(e) => setKeep(Number(e.target.value))}>
+          {[14, 30, 45, 60, 90].map((n) => <option key={n} value={n}>{n} days</option>)}
+        </select>
+      </Field>
+      <div className="flex items-center gap-3">
+        <button className={btnPrimary} onClick={save}>Save</button>
+        {msg && <span role="status" className="text-sm font-bold">{msg}</span>}
+      </div>
+    </Card>
   );
 }
