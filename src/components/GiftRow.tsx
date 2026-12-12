@@ -39,7 +39,7 @@ export default function GiftRow({ gift, open, onOpen, onClose, onBuy }: {
         className="gift-row relative w-full flex items-center gap-3 rounded-2xl border-[3px] border-dashed border-green bg-green-soft px-3 pt-5 pb-3 text-left shadow-[3px_3px_0_#2E8A3E] active:translate-y-0.5">
         <span className="absolute -top-3 left-3 rounded-full bg-orange text-ink border-2 border-ink px-2.5 py-0.5 text-sm font-extrabold">{t('shop.gift.ribbon')}</span>
         {pic ? (
-          <img src={imageUrl(pic)} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover bg-white border-2 border-ink" />
+          <img src={imageUrl(pic, 'sm')} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover bg-white border-2 border-ink" />
         ) : (
           <span className="grid place-items-center h-16 w-16 shrink-0 rounded-xl bg-white border-2 border-ink text-3xl" aria-hidden="true">🎁</span>
         )}

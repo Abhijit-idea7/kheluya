@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase, BUCKET } from '@/lib/supabase';
 import { btnPrimary, btnQuiet, Card, Field, input } from '@/admin/ui';
+import { shrinkBoth } from '@/lib/imageShrink';
 import { rpc, rs } from '@/admin/shop/rpc';
 import { imageUrl, type Spec } from '@/lib/shop';
 
@@ -49,6 +50,7 @@ export default function AdminShopProducts() {
         </select>
         <button className={btnPrimary} onClick={() => setEdit({ ...BLANK })}>+ New product</button>
       </div>
+      {prods && <OptimiseOld prods={prods} onDone={load} />}
       {problems.map((x) => (
         <p key={x.id} className="rounded-2xl border-2 border-orange bg-orange-soft p-3 font-bold">
           🎁 {x.name_mr}: its free gift “{x.gift_name}” is {x.gift_problem}.{x.gift_problem === 'out of stock' || x.gift_problem === 'coming soon' ? ' Orders go through without the gift until you fix it.' : ''}
@@ -60,7 +62,7 @@ export default function AdminShopProducts() {
           {list.map((p) => (
             <li key={p.id}>
               <button type="button" onClick={() => setEdit({ ...BLANK, ...p })} className="w-full text-left flex gap-3 rounded-2xl border-2 border-ink bg-paper p-2.5 active:bg-orange-soft/50">
-                {p.images[0] ? <img src={imageUrl(p.images[0])} alt="" className="w-14 shrink-0 aspect-[3/4] object-contain bg-white rounded-lg border border-line" /> : <span className="block w-14 shrink-0 aspect-[3/4] rounded-lg bg-cream" />}
+                {p.images[0] ? <img src={imageUrl(p.images[0], 'sm')} alt="" loading="lazy" className="w-14 shrink-0 aspect-[3/4] object-contain bg-white rounded-lg border border-line" /> : <span className="block w-14 shrink-0 aspect-[3/4] rounded-lg bg-cream" />}
                 <span className="min-w-0 flex-1">
                   <b className="block leading-snug">{p.name_mr}</b>
                   <Tags p={p} />
@@ -81,7 +83,7 @@ export default function AdminShopProducts() {
             <tbody>
               {list.map((p) => (
                 <tr key={p.id} className="border-t border-line cursor-pointer hover:bg-orange-soft/40" onClick={() => setEdit({ ...BLANK, ...p })}>
-                  <td className="p-2">{p.images[0] ? <img src={imageUrl(p.images[0])} alt="" className="w-12 aspect-[3/4] object-contain bg-white rounded-lg border border-line" /> : <span className="block w-12 aspect-[3/4] rounded-lg bg-cream" />}</td>
+                  <td className="p-2">{p.images[0] ? <img src={imageUrl(p.images[0], 'sm')} alt="" loading="lazy" className="w-12 aspect-[3/4] object-contain bg-white rounded-lg border border-line" /> : <span className="block w-12 aspect-[3/4] rounded-lg bg-cream" />}</td>
                   <td className="p-2.5 font-bold">{p.name_mr}<br /><span className="font-normal text-ink/60">/{p.slug}</span><Tags p={p} /></td>
                   <td className="p-2.5">{cats.find((c) => c.id === p.category_id)?.name_mr ?? '—'}</td>
                   <td className="p-2.5 tabular-nums">{rs(p.price_paise)}{p.mrp_paise ? <s className="ml-1 text-ink/50">{rs(p.mrp_paise)}</s> : null}</td>
@@ -97,6 +99,59 @@ export default function AdminShopProducts() {
         </>
       )}
       <Categories cats={cats} onChanged={load} />
+    </div>
+  );
+}
+
+/**
+ * Upload one picture as two small WebP files (big 1600px for the product page, small 640px for cards).
+ * Returns the big file's path; the small one sits next to it as …sm.webp.
+ */
+async function uploadShrunk(src: Blob, slug: string): Promise<string> {
+  const { big, small, ext } = await shrinkBoth(src);
+  const base = `shop/${slug}/opt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  const type = ext === 'webp' ? 'image/webp' : 'image/jpeg';
+  const a = await supabase!.storage.from(BUCKET).upload(`${base}.${ext}`, big, { contentType: type, upsert: false, cacheControl: '31536000' });
+  if (a.error) throw a.error;
+  const b = await supabase!.storage.from(BUCKET).upload(`${base}.sm.${ext}`, small, { contentType: type, upsert: false, cacheControl: '31536000' });
+  if (b.error) throw b.error;
+  return `${base}.${ext}`;
+}
+
+/** One tap: shrink every picture uploaded before shrinking existed, and remove the big originals. */
+function OptimiseOld({ prods, onDone }: { prods: Prod[]; onDone: () => void }) {
+  const old = prods.flatMap((x) => x.images.filter((src) => !src.includes('/opt-') && !/^https?:/.test(src)).map((src) => ({ x, src })));
+  const [state, setState] = useState('');
+  if (!old.length) return null;
+  const run = async () => {
+    let done = 0;
+    for (const x of prods) {
+      const todo = x.images.filter((src) => !src.includes('/opt-') && !/^https?:/.test(src));
+      if (!todo.length) continue;
+      const images = [...x.images];
+      for (const src of todo) {
+        setState(`Shrinking picture ${done + 1} of ${old.length}…`);
+        try {
+          const res = await fetch(imageUrl(src));
+          if (!res.ok) throw new Error(`could not open ${src}`);
+          const path = await uploadShrunk(await res.blob(), x.slug);
+          images[images.indexOf(src)] = path;
+        } catch (e) {
+          setState(`Stopped: ${(e as Error).message}`);
+          return;
+        }
+        done += 1;
+      }
+      await rpc('admin_shop_save_product', { p: { ...x, images } });
+      await supabase!.storage.from(BUCKET).remove(todo);   // the big originals are no longer used
+    }
+    setState(`Done — ${done} picture${done === 1 ? '' : 's'} now load faster.`);
+    onDone();
+  };
+  return (
+    <div className="rounded-2xl border-2 border-orange bg-orange-soft p-3 flex flex-wrap items-center gap-3">
+      <p className="font-bold mr-auto">{old.length} picture{old.length === 1 ? ' was' : 's were'} uploaded at full size and load slowly on phones.</p>
+      {state ? <span className="font-bold">{state}</span> : <button className={btnPrimary} onClick={run}>Make them load faster</button>}
     </div>
   );
 }
@@ -161,10 +216,11 @@ function ProductEditor({ p: start, cats, gifts, onDone }: { p: Prod; cats: Cat[]
     setBusy(true);
     const added: string[] = [];
     for (const f of Array.from(files)) {
-      const path = `shop/${p.slug}/${Date.now()}-${f.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-')}`;
-      const { error } = await supabase!.storage.from(BUCKET).upload(path, f, { contentType: f.type, upsert: false, cacheControl: '31536000' });
-      if (error) setMsg(`Upload failed: ${error.message}`);
-      else added.push(path);
+      try {
+        added.push(await uploadShrunk(f, p.slug));
+      } catch (e) {
+        setMsg(`Upload failed: ${(e as Error).message}`);
+      }
     }
     setP((cur) => ({ ...cur, images: [...cur.images, ...added] }));
     setBusy(false);
@@ -240,7 +296,7 @@ function ProductEditor({ p: start, cats, gifts, onDone }: { p: Prod; cats: Cat[]
         <div className="flex flex-wrap gap-3">
           {p.images.map((src, i) => (
             <div key={src} className="w-28">
-              <img src={imageUrl(src)} alt="" className="w-28 aspect-[3/4] object-contain bg-white rounded-xl border border-line" />
+              <img src={imageUrl(src, 'sm')} alt="" className="w-28 aspect-[3/4] object-contain bg-white rounded-xl border border-line" />
               <div className="mt-1 flex gap-1 justify-center text-sm">
                 <button className="px-2 border rounded" onClick={() => move(i, -1)} aria-label="Move left">←</button>
                 <button className="px-2 border rounded text-[#8A1C14]" onClick={() => set('images', p.images.filter((x) => x !== src))}>Remove</button>

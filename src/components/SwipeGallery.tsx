@@ -37,7 +37,7 @@ export default function SwipeGallery({
         >
           {images.map((src, k) => (
             <div key={src + k} className={`snap-center shrink-0 w-full ${frameClass} grid place-items-center`} aria-label={`${k + 1} / ${n}`}>
-              <img src={imageUrl(src)} alt={k === 0 ? alt : ''} loading={k === 0 ? 'eager' : 'lazy'} draggable={false} className="max-h-full max-w-full w-full h-full object-contain select-none" />
+              <img src={imageUrl(src)} alt={k === 0 ? alt : ''} loading={k === 0 ? 'eager' : 'lazy'} decoding="async" draggable={false} className="max-h-full max-w-full w-full h-full object-contain select-none" />
             </div>
           ))}
         </div>
@@ -68,7 +68,7 @@ export default function SwipeGallery({
           {images.map((src, k) => (
             <button key={src + k} type="button" onClick={() => go(k)} aria-label={`${k + 1}`}
               className={`shrink-0 w-16 aspect-[3/4] rounded-lg border-[3px] overflow-hidden bg-[#F3ECDD] ${k === i ? 'border-ink' : 'border-line'}`}>
-              <img src={imageUrl(src)} alt="" className="w-full h-full object-contain" />
+              <img src={imageUrl(src, 'sm')} alt="" loading="lazy" className="w-full h-full object-contain" />
             </button>
           ))}
         </div>

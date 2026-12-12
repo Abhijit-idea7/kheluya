@@ -54,7 +54,17 @@ function one<T>(data: unknown): T | null {
   return (v ?? null) as T | null;
 }
 
-export const imageUrl = (path: string) => (/^https?:\/\//.test(path) ? path : publicFileUrl(path));
+/**
+ * Picture address. size 'sm' gives the small copy made at upload (cards, cart, thumbnails);
+ * pictures uploaded before the shrinking existed have no small copy, so the full one is used.
+ */
+export const imageUrl = (path: string, size: 'full' | 'sm' = 'full') => {
+  if (/^https?:\/\//.test(path)) return path;
+  const p = size === 'sm' && /\.(webp|jpg)$/.test(path) && path.includes('/opt-') && !/\.sm\.(webp|jpg)$/.test(path)
+    ? path.replace(/\.(webp|jpg)$/, '.sm.$1')
+    : path;
+  return publicFileUrl(p);
+};
 export const pickLang = (o: Record<string, unknown>, field: string, lang: 'mr' | 'en') =>
   String((lang === 'en' && o[`${field}_en`]) || o[`${field}_mr`] || '');
 

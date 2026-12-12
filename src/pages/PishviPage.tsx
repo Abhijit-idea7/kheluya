@@ -40,7 +40,7 @@ export default function PishviPage() {
         {lines.map(({ id, qty, p }) => (
           <li key={id} className="flex gap-3 p-3 rounded-2xl border-2 border-ink bg-paper">
             <Link to={`/dukan/${p!.slug}`} className="shrink-0 w-16 aspect-[3/4] rounded-lg border border-line overflow-hidden bg-[#F3ECDD]">
-              {p!.images[0] ? <img src={imageUrl(p!.images[0])} alt="" className="w-full h-full object-contain" /> : <Illustration name="book" alt="" className="w-full h-full object-cover" />}
+              {p!.images[0] ? <img src={imageUrl(p!.images[0], 'sm')} alt="" className="w-full h-full object-contain" /> : <Illustration name="book" alt="" className="w-full h-full object-cover" />}
             </Link>
             <div className="flex-1 min-w-0">
               <p className="font-heading font-bold text-lg leading-tight">{pickLang(p!, 'name', lang)}</p>
@@ -60,7 +60,7 @@ export default function PishviPage() {
         ))}
         {gifts.map(({ gift, qty }) => (
           <li key={`gift-${gift.id}`} className="flex gap-3 p-3 rounded-2xl border-2 border-dashed border-green bg-green-soft/50">
-            {gift.image ? <img src={imageUrl(gift.image)} alt="" className="shrink-0 w-16 h-16 rounded-lg object-cover bg-white border border-line" /> : <span className="shrink-0 grid place-items-center w-16 h-16 rounded-lg bg-white text-3xl" aria-hidden="true">🎁</span>}
+            {gift.image ? <img src={imageUrl(gift.image, 'sm')} alt="" className="shrink-0 w-16 h-16 rounded-lg object-cover bg-white border border-line" /> : <span className="shrink-0 grid place-items-center w-16 h-16 rounded-lg bg-white text-3xl" aria-hidden="true">🎁</span>}
             <div className="flex-1 min-w-0">
               <p className="text-base font-bold text-[#1F5E2A]">{t('shop.gift.label')}</p>
               <p className="font-heading font-bold text-lg leading-tight">{pickLang(gift, 'name', lang)}{qty > 1 ? ` × ${num(qty)}` : ''}</p>

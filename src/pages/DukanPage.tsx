@@ -128,7 +128,7 @@ function ProductCard({ p, lang, open }: { p: Product; lang: 'mr' | 'en'; open: b
       <Link to={`/dukan/${p.slug}`} className="relative block bg-[#F3ECDD] px-3 pt-3 pb-2">
         {gift && <GiftSticker size="sm" />}
         {p.images[0] ? (
-          <img src={imageUrl(p.images[0])} alt={pickLang(p, 'name', lang)} loading="lazy" className="mx-auto h-56 sm:h-64 w-auto max-w-full object-contain drop-shadow-[2px_3px_0_rgba(16,35,63,0.25)]" />
+          <img src={imageUrl(p.images[0], 'sm')} alt={pickLang(p, 'name', lang)} loading="lazy" decoding="async" className="mx-auto h-56 sm:h-64 w-auto max-w-full object-contain drop-shadow-[2px_3px_0_rgba(16,35,63,0.25)]" />
         ) : (
           <div className="h-56 sm:h-64 flex justify-center overflow-hidden"><Illustration name="book" alt="" className="h-full w-auto max-w-full object-contain rounded-lg" /></div>
         )}
