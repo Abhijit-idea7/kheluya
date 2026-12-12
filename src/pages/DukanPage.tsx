@@ -133,18 +133,18 @@ function ProductCard({ p, lang, open }: { p: Product; lang: 'mr' | 'en'; open: b
           <div className="h-56 sm:h-64 flex justify-center overflow-hidden"><Illustration name="book" alt="" className="h-full w-auto max-w-full object-contain rounded-lg" /></div>
         )}
       </Link>
-      <div className="p-3.5 sm:p-4 flex flex-col gap-2 flex-1">
+      <div className="p-3.5 sm:p-4 flex flex-col gap-2 flex-1 text-center">
         <Link to={`/dukan/${p.slug}`} className="font-heading font-extrabold text-[1.4rem] leading-tight hover:underline">{pickLang(p, 'name', lang)}</Link>
         {pickLang(p, 'short', lang) && <p className="-mt-1 text-base leading-snug text-ink/75 line-clamp-2">{pickLang(p, 'short', lang)}</p>}
-        <div className="flex items-baseline gap-x-2 flex-wrap">
+        <div className="flex items-baseline justify-center gap-x-2 gap-y-1 flex-wrap">
           <span className="font-heading font-extrabold text-[1.75rem] leading-none">{money(p.price_paise, lang)}</span>
           {p.mrp_paise && p.mrp_paise > p.price_paise && <s className="text-lg text-ink/55">{money(p.mrp_paise, lang)}</s>}
           {soon ? (
-            <span className="ml-auto rounded-full bg-orange-soft border-2 border-ink px-3 text-base font-bold">{t('shop.soon')}</span>
+            <span className="rounded-full bg-orange-soft border-2 border-ink px-3 text-base font-bold">{t('shop.soon')}</span>
           ) : !p.in_stock ? (
-            <span className="ml-auto rounded-full bg-cream border-2 border-line px-3 text-base font-bold text-ink/70">{t('shop.out')}</span>
+            <span className="rounded-full bg-cream border-2 border-line px-3 text-base font-bold text-ink/70">{t('shop.out')}</span>
           ) : p.few_left ? (
-            <span className="ml-auto text-base font-bold text-[#B42318]">{t('shop.few')}</span>
+            <span className="text-base font-bold text-[#B42318]">{t('shop.few')}</span>
           ) : null}
         </div>
         {gift && <p className="text-base font-bold text-[#1F5E2A] leading-snug">🎁 {t('shop.gift.cardShort', { name: pickLang(gift, 'name', lang) })}</p>}
