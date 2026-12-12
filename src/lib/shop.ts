@@ -10,12 +10,31 @@ export type Product = {
   id: string; slug: string; category_id: string | null; name_mr: string; name_en: string; short_mr: string; short_en: string;
   description_mr: string; description_en: string; price_paise: number; mrp_paise: number | null; images: string[]; specs: Spec[];
   max_per_order: number; coming_soon: boolean; in_stock: boolean; few_left: boolean;
+  is_gift_item?: boolean; gift?: Gift | null;
 };
+/** The free gift that comes with a product (only present when it can be given right now). */
+export type Gift = {
+  id: string; slug: string; name_mr: string; name_en: string; short_mr: string; short_en: string;
+  description_mr: string; description_en: string; image: string | null; price_paise: number; sold_separately: boolean;
+};
+
+/** Free gifts for a set of cart lines: one per copy, grouped by gift. Matches what the server adds to the order. */
+export function giftLines(lines: { qty: number; p?: Product }[]): { gift: Gift; qty: number }[] {
+  const m = new Map<string, { gift: Gift; qty: number }>();
+  for (const l of lines) {
+    const g = l.p && !l.p.is_gift_item ? l.p.gift : null;
+    if (!g) continue;
+    const cur = m.get(g.id);
+    if (cur) cur.qty += l.qty;
+    else m.set(g.id, { gift: g, qty: l.qty });
+  }
+  return [...m.values()];
+}
 export type Catalog = { categories: Category[]; products: Product[] };
 export type CartLine = { id: string; qty: number };
 export type Address = { line1: string; line2: string; landmark: string; city: string; state: string; pincode: string };
 export type Customer = { name: string; phone: string; email: string; address: Address };
-export type OrderItem = { name_mr: string; name_en: string; hsn: string; gst_rate: number; qty: number; unit_price_paise: number; line_total_paise: number; taxable_paise: number; tax_paise: number };
+export type OrderItem = { name_mr: string; name_en: string; hsn: string; gst_rate: number; qty: number; unit_price_paise: number; line_total_paise: number; taxable_paise: number; tax_paise: number; is_free_gift?: boolean; product_id?: string | null };
 export type Pay = 'razorpay' | 'upi' | 'cod';
 export type Order = {
   order_no: string; access_key: string; status: string; payment_method: Pay; payment_status: string;

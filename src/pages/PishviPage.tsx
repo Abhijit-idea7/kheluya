@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { useAsync } from '@/lib/useAsync';
-import { getCatalog, imageUrl, money, pickLang, setQty, useCart } from '@/lib/shop';
+import { getCatalog, imageUrl, money, pickLang, setQty, useCart, giftLines } from '@/lib/shop';
 import { mrDigits } from '@/lib/dates';
 import Illustration from '@/components/Illustration';
 import AskButton from '@/components/AskButton';
@@ -19,6 +19,7 @@ export default function PishviPage() {
     ? cart.map((l) => ({ ...l, p: cat!.products.find((p) => p.id === l.id) })).filter((l) => l.p)
     : [];
   const total = lines.reduce((s, l) => s + l.p!.price_paise * l.qty, 0);
+  const gifts = giftLines(lines);
 
   if (loading) return <div className="max-w-xl mx-auto px-4 py-10"><div className="sticker h-60 animate-pulse" aria-hidden="true" /></div>;
 
@@ -55,6 +56,16 @@ export default function PishviPage() {
                 <span className="ml-auto font-heading font-extrabold text-xl">{money(p!.price_paise * qty, lang)}</span>
               </div>
             </div>
+          </li>
+        ))}
+        {gifts.map(({ gift, qty }) => (
+          <li key={`gift-${gift.id}`} className="flex gap-3 p-3 rounded-2xl border-2 border-dashed border-green bg-green-soft/50">
+            {gift.image ? <img src={imageUrl(gift.image)} alt="" className="shrink-0 w-16 h-16 rounded-lg object-cover bg-white border border-line" /> : <span className="shrink-0 grid place-items-center w-16 h-16 rounded-lg bg-white text-3xl" aria-hidden="true">🎁</span>}
+            <div className="flex-1 min-w-0">
+              <p className="text-base font-bold text-[#1F5E2A]">{t('shop.gift.label')}</p>
+              <p className="font-heading font-bold text-lg leading-tight">{pickLang(gift, 'name', lang)}{qty > 1 ? ` × ${num(qty)}` : ''}</p>
+            </div>
+            <span className="self-center font-heading font-extrabold text-xl text-[#1F5E2A]">{money(0, lang)}</span>
           </li>
         ))}
       </ul>

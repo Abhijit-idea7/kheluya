@@ -137,7 +137,11 @@ export default function OrderPage() {
         <h3 className="font-heading font-extrabold text-xl mb-2">{t('shop.o.items')}</h3>
         <ul className="grid gap-1.5 text-lg">
           {o.items.map((i, k) => (
-            <li key={k} className="flex gap-3"><span className="flex-1">{pickLang(i, 'name', lang)} × {num(i.qty)}</span><span>{money(i.line_total_paise, lang)}</span></li>
+            i.is_free_gift ? (
+              <li key={k} className="flex gap-3 text-[#1F5E2A]"><span className="flex-1">🎁 {t('shop.gift.label')}: {pickLang(i, 'name', lang)} × {num(i.qty)}</span><span className="font-bold">{money(0, lang)}</span></li>
+            ) : (
+              <li key={k} className="flex gap-3"><span className="flex-1">{pickLang(i, 'name', lang)} × {num(i.qty)}</span><span>{money(i.line_total_paise, lang)}</span></li>
+            )
           ))}
           <li className="flex gap-3"><span className="flex-1">{t('shop.delivery')}</span><span className="font-bold text-green">{t('shop.free')}</span></li>
           <li className="flex gap-3 border-t-2 border-line pt-2 font-heading font-extrabold text-2xl"><span className="flex-1">{t('shop.total')}</span><span>{money(o.total_paise, lang)}</span></li>

@@ -9,6 +9,7 @@ import { addToCart, getCatalog, imageUrl, money, pickLang } from '@/lib/shop';
 import Illustration from '@/components/Illustration';
 import InterestButton from '@/components/InterestButton';
 import AskButton from '@/components/AskButton';
+import GiftRow from '@/components/GiftRow';
 import { mrDigits } from '@/lib/dates';
 
 /** One product: pictures, price, description and details, quantity, add to cart / buy now. */
@@ -88,6 +89,8 @@ export default function DukanProductPage() {
               </>
             )}
           </div>
+          {p.gift && !p.is_gift_item && !soon && <GiftRow gift={p.gift} />}
+          {p.is_gift_item && <p className="text-base text-ink/65">🎁 {t('shop.gift.itemNote')}</p>}
           {soon && <p className="self-start rounded-full bg-orange-soft border-2 border-ink px-3 py-0.5 text-xl font-bold">{t('shop.soon')}</p>}
           {soon && (
             <InterestButton productName={p.name_mr} slug={p.slug} label={t('shop.interest')} className="w-full lg:w-auto lg:self-start" />

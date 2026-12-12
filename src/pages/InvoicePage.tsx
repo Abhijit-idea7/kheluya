@@ -1,5 +1,6 @@
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useAsync } from '@/lib/useAsync';
+import { getPublicSettings } from '@/lib/api';
 import { getOrder, type Order } from '@/lib/shop';
 
 const rs = (paise: number) => (paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -29,6 +30,9 @@ export default function InvoicePage() {
   const [q] = useSearchParams();
   const label = q.get('label') === '1';
   const { data: o, loading } = useAsync(() => getOrder(id, q.get('k') ?? ''), [id]);
+  const { data: settings } = useAsync(() => getPublicSettings(), []);
+  // Free gifts on the invoice: shown as ₹0 lines unless switched off in Admin (check GST treatment with the CA)
+  const showGift = settings?.invoice_show_gift !== false;
 
   if (loading) return <p className="p-8 text-xl">Loading…</p>;
   if (!o) return <p className="p-8 text-xl">Order not found.</p>;
@@ -83,12 +87,12 @@ export default function InvoicePage() {
             </tr>
           </thead>
           <tbody>
-            {o.items.map((i, k) => {
+            {o.items.filter((i) => showGift || !i.is_free_gift).map((i, k) => {
               const half = Math.floor(i.tax_paise / 2);
               return (
                 <tr key={k}>
                   <td>{k + 1}</td>
-                  <td>{i.name_mr}{i.name_en ? ` (${i.name_en})` : ''}</td>
+                  <td>{i.name_mr}{i.name_en ? ` (${i.name_en})` : ''}{i.is_free_gift ? ' — free gift' : ''}</td>
                   <td className="text-center">{i.hsn}</td>
                   <td className="text-center">{i.qty}</td>
                   <td className="text-right">{rs(Math.round(i.taxable_paise / i.qty))}</td>
@@ -141,6 +145,11 @@ function Label({ o }: { o: Order }) {
         <div className="mt-4 pt-3 border-t-2 border-dashed border-black flex justify-between text-lg">
           <span>Order {o.order_no}</span>
           <span className="font-bold">{o.payment_method === 'cod' && o.payment_status === 'cod_pending' ? `COD ₹${rs(o.total_paise)}` : 'PREPAID'}</span>
+        </div>
+        <div className="mt-3 text-lg">
+          <p className="text-sm">CONTENTS</p>
+          {o.items.filter((i) => !i.is_free_gift).map((i, k) => <p key={k}>{i.name_mr} × {i.qty}</p>)}
+          {o.items.filter((i) => i.is_free_gift).map((i, k) => <p key={`g${k}`} className="font-bold">+ मोफत भेट: {i.name_mr} × {i.qty}</p>)}
         </div>
         {o.seller?.name && <p className="mt-3 text-sm">From: {o.seller.name}{o.seller.phone ? ` · ${o.seller.phone}` : ''}</p>}
       </div>

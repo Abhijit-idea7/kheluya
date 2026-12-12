@@ -10,11 +10,12 @@ type Prod = {
   description_mr: string; description_en: string; price_paise: number; mrp_paise: number | null; hsn: string; gst_rate: number;
   weight_g: number | null; stock: number | null; max_per_order: number; images: string[]; specs: Spec[]; is_active: boolean;
   coming_soon: boolean; sort_order: number; sold?: number;
+  is_gift_item: boolean; gift_product_id: string | null; given?: number; gift_name?: string | null; gift_problem?: string | null;
 };
 const BLANK: Prod = {
   slug: '', category_id: null, name_mr: '', name_en: '', short_mr: '', short_en: '', description_mr: '', description_en: '',
   price_paise: 0, mrp_paise: null, hsn: '4901', gst_rate: 0, weight_g: null, stock: null, max_per_order: 10, images: [], specs: [],
-  is_active: false, coming_soon: false, sort_order: 100,
+  is_active: false, coming_soon: false, sort_order: 100, is_gift_item: false, gift_product_id: null,
 };
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 
@@ -24,6 +25,7 @@ export default function AdminShopProducts() {
   const [prods, setProds] = useState<Prod[] | null>(null);
   const [edit, setEdit] = useState<Prod | null>(null);
   const [err, setErr] = useState('');
+  const [show, setShow] = useState<'all' | 'gifts'>('all');
   const load = () =>
     rpc<{ categories: Cat[]; products: Prod[] }>('admin_shop_catalog')
       .then((d) => { setCats(d?.categories ?? []); setProds(d?.products ?? []); })
@@ -33,27 +35,39 @@ export default function AdminShopProducts() {
   }, []);
 
   if (err) return <p className="font-bold text-[#8A1C14]">{err}</p>;
-  if (edit) return <ProductEditor p={edit} cats={cats} onDone={() => { setEdit(null); load(); }} />;
+  if (edit) return <ProductEditor p={edit} cats={cats} gifts={(prods ?? []).filter((x) => x.is_gift_item && x.id !== edit.id)} onDone={() => { setEdit(null); load(); }} />;
+  const list = (prods ?? []).filter((x) => show === 'all' || x.is_gift_item);
+  const problems = (prods ?? []).filter((x) => x.gift_problem);
 
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="text-2xl font-bold mr-auto">Products</h2>
+        <select className={`${input} !w-auto !py-1.5`} value={show} onChange={(e) => setShow(e.target.value as 'all' | 'gifts')} aria-label="Show">
+          <option value="all">All products</option>
+          <option value="gifts">Gifts</option>
+        </select>
         <button className={btnPrimary} onClick={() => setEdit({ ...BLANK })}>+ New product</button>
       </div>
+      {problems.map((x) => (
+        <p key={x.id} className="rounded-2xl border-2 border-orange bg-orange-soft p-3 font-bold">
+          🎁 {x.name_mr}: its free gift “{x.gift_name}” is {x.gift_problem}.{x.gift_problem === 'out of stock' || x.gift_problem === 'coming soon' ? ' Orders go through without the gift until you fix it.' : ''}
+        </p>
+      ))}
       {!prods ? <p className="animate-pulse">Loading…</p> : prods.length === 0 ? <Card>No products yet. Press “+ New product”.</Card> : (
         <>
         <ul className="grid gap-2 md:hidden">
-          {prods.map((p) => (
+          {list.map((p) => (
             <li key={p.id}>
               <button type="button" onClick={() => setEdit({ ...BLANK, ...p })} className="w-full text-left flex gap-3 rounded-2xl border-2 border-ink bg-paper p-2.5 active:bg-orange-soft/50">
                 {p.images[0] ? <img src={imageUrl(p.images[0])} alt="" className="w-14 shrink-0 aspect-[3/4] object-contain bg-white rounded-lg border border-line" /> : <span className="block w-14 shrink-0 aspect-[3/4] rounded-lg bg-cream" />}
                 <span className="min-w-0 flex-1">
                   <b className="block leading-snug">{p.name_mr}</b>
+                  <Tags p={p} />
                   <span className="block text-sm text-ink/60 break-all">/{p.slug}</span>
                   <span className="block mt-0.5 tabular-nums">{rs(p.price_paise)}{p.mrp_paise ? <s className="ml-1 text-ink/50">{rs(p.mrp_paise)}</s> : null} · GST {Number(p.gst_rate)}%</span>
                   <span className="block text-sm">
-                    <span className={p.stock !== null && p.stock <= 5 ? 'font-bold text-[#8A1C14]' : ''}>Stock {p.stock ?? '∞'}</span> · Sold {p.sold ?? 0} ·{' '}
+                    <span className={p.stock !== null && p.stock <= 5 ? 'font-bold text-[#8A1C14]' : ''}>Stock {p.stock ?? '∞'}</span> · Sold {p.sold ?? 0}{p.is_gift_item ? ` · Given free ${p.given ?? 0}` : ''} ·{' '}
                     <b>{p.is_active ? (p.coming_soon ? 'Coming soon' : 'On sale') : 'Hidden'}</b>
                   </span>
                 </span>
@@ -65,10 +79,10 @@ export default function AdminShopProducts() {
           <table className="w-full text-left text-sm">
             <thead className="bg-cream"><tr>{['', 'Product', 'Category', 'Price', 'GST', 'Stock', 'Sold', 'Shown'].map((h) => <th key={h} className="p-2.5">{h}</th>)}</tr></thead>
             <tbody>
-              {prods.map((p) => (
+              {list.map((p) => (
                 <tr key={p.id} className="border-t border-line cursor-pointer hover:bg-orange-soft/40" onClick={() => setEdit({ ...BLANK, ...p })}>
                   <td className="p-2">{p.images[0] ? <img src={imageUrl(p.images[0])} alt="" className="w-12 aspect-[3/4] object-contain bg-white rounded-lg border border-line" /> : <span className="block w-12 aspect-[3/4] rounded-lg bg-cream" />}</td>
-                  <td className="p-2.5 font-bold">{p.name_mr}<br /><span className="font-normal text-ink/60">/{p.slug}</span></td>
+                  <td className="p-2.5 font-bold">{p.name_mr}<br /><span className="font-normal text-ink/60">/{p.slug}</span><Tags p={p} /></td>
                   <td className="p-2.5">{cats.find((c) => c.id === p.category_id)?.name_mr ?? '—'}</td>
                   <td className="p-2.5 tabular-nums">{rs(p.price_paise)}{p.mrp_paise ? <s className="ml-1 text-ink/50">{rs(p.mrp_paise)}</s> : null}</td>
                   <td className="p-2.5">{Number(p.gst_rate)}%</td>
@@ -84,6 +98,16 @@ export default function AdminShopProducts() {
       )}
       <Categories cats={cats} onChanged={load} />
     </div>
+  );
+}
+
+function Tags({ p }: { p: Prod }) {
+  if (!p.is_gift_item && !p.gift_name) return null;
+  return (
+    <span className="mt-0.5 flex flex-wrap gap-1 font-normal">
+      {p.is_gift_item && <span className="rounded-full bg-green-soft border border-green px-2 text-xs font-bold">Gift item</span>}
+      {p.gift_name && <span className={`rounded-full px-2 text-xs font-bold border ${p.gift_problem ? 'bg-orange-soft border-orange' : 'bg-cream border-line'}`}>🎁 {p.gift_name}</span>}
+    </span>
   );
 }
 
@@ -123,7 +147,7 @@ function Categories({ cats, onChanged }: { cats: Cat[]; onChanged: () => void })
   );
 }
 
-function ProductEditor({ p: start, cats, onDone }: { p: Prod; cats: Cat[]; onDone: () => void }) {
+function ProductEditor({ p: start, cats, gifts, onDone }: { p: Prod; cats: Cat[]; gifts: Prod[]; onDone: () => void }) {
   const [p, setP] = useState<Prod>(start);
   const [price, setPrice] = useState(start.price_paise ? String(start.price_paise / 100) : '');
   const [mrp, setMrp] = useState(start.mrp_paise ? String(start.mrp_paise / 100) : '');
@@ -196,7 +220,7 @@ function ProductEditor({ p: start, cats, onDone }: { p: Prod; cats: Cat[]; onDon
         <h3 className="font-bold">Price, tax and stock</h3>
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label="Selling price ₹ (incl. GST)"><input className={input} inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></Field>
-          <Field label="MRP ₹ (optional, shown struck out)"><input className={input} inputMode="decimal" value={mrp} onChange={(e) => setMrp(e.target.value)} /></Field>
+          <Field label="MRP ₹ (keep equal to the selling price; struck out only if higher)"><input className={input} inputMode="decimal" value={mrp} onChange={(e) => setMrp(e.target.value)} /></Field>
           <Field label="GST rate">
             <select className={input} value={String(Number(p.gst_rate))} onChange={(e) => set('gst_rate', Number(e.target.value))}>
               {[0, 5, 12, 18, 28].map((r) => <option key={r} value={r}>{r}%</option>)}
@@ -244,6 +268,27 @@ function ProductEditor({ p: start, cats, onDone }: { p: Prod; cats: Cat[]; onDon
       <Card className="grid gap-2">
         <label className="flex items-center gap-3 text-lg"><input type="checkbox" className="h-6 w-6" checked={p.is_active} onChange={(e) => set('is_active', e.target.checked)} />Show in the shop</label>
         <label className="flex items-center gap-3 text-lg"><input type="checkbox" className="h-6 w-6" checked={p.coming_soon} onChange={(e) => setP({ ...p, coming_soon: e.target.checked, is_active: e.target.checked ? true : p.is_active })} />Coming soon (shown in the shop, but cannot be ordered yet)</label>
+      </Card>
+
+      <Card className="grid gap-3">
+        <h3 className="font-bold text-lg">🎁 Free gift</h3>
+        <label className="flex items-start gap-3 text-lg">
+          <input type="checkbox" className="h-6 w-6 mt-0.5" checked={p.is_gift_item} onChange={(e) => setP({ ...p, is_gift_item: e.target.checked, gift_product_id: e.target.checked ? null : p.gift_product_id })} />
+          <span>Gift item
+            <span className="block text-sm text-ink/60">Can be given free with other products. To also sell it on its own, tick “Show in the shop” and give it a real price. Left unticked there, it is only given free.</span>
+          </span>
+        </label>
+        {!p.is_gift_item && (
+          <Field label="Free gift with this product" hint="One gift for every copy bought. Only items marked “Gift item” are listed.">
+            <select className={input} value={p.gift_product_id ?? ''} onChange={(e) => set('gift_product_id', e.target.value || null)}>
+              <option value="">None</option>
+              {gifts.map((g) => (
+                <option key={g.id} value={g.id}>{g.name_mr}{g.stock !== null ? ` — stock ${g.stock}` : ''}{g.coming_soon ? ' (coming soon)' : ''}</option>
+              ))}
+            </select>
+          </Field>
+        )}
+        {!p.is_gift_item && gifts.length === 0 && <p className="text-sm text-ink/60">No gift items yet. Add a product and tick “Gift item” first.</p>}
       </Card>
 
       {msg && <p className="font-bold text-[#8A1C14]">{msg}</p>}

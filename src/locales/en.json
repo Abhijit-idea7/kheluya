@@ -640,6 +640,17 @@
       "question": "Your question (optional)",
       "send": "Please contact me",
       "done": "Thank you! We'll contact you soon on WhatsApp or phone."
+    },
+    "gift": {
+      "cardLine": "Free gift with it: {{name}}",
+      "pageLine": "Free gift with this order: {{name}}",
+      "ownPrice": "(sold separately at {{amt}})",
+      "sheetFree": "Buy this product and you get this gift free, one with every copy.",
+      "seeItem": "Buy this gift on its own — {{amt}}",
+      "itemNote": "Comes free with some of our products.",
+      "label": "Free gift",
+      "section": "Gifts",
+      "sectionSub": "The gifts that come free with our products — also sold on their own."
     }
   }
 }

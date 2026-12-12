@@ -4,7 +4,7 @@ import { btnPrimary, btnQuiet, Card, Field, input } from '@/admin/ui';
 import { rpc } from '@/admin/shop/rpc';
 import { STATES } from '@/lib/shop';
 
-const KEYS = ['shop_selling', 'cash_on_delivery', 'cod_max_rupees', 'seller_name', 'seller_gstin', 'seller_address', 'seller_state', 'seller_phone', 'seller_email', 'invoice_prefix', 'razorpay_key_id', 'upi_direct', 'upi_id', 'upi_name', 'grievance_name', 'support_hours', 'jurisdiction_city'] as const;
+const KEYS = ['shop_selling', 'cash_on_delivery', 'cod_max_rupees', 'seller_name', 'seller_gstin', 'seller_address', 'seller_state', 'seller_phone', 'seller_email', 'invoice_prefix', 'razorpay_key_id', 'upi_direct', 'upi_id', 'upi_name', 'grievance_name', 'support_hours', 'jurisdiction_city', 'invoice_show_gift'] as const;
 
 /** Shop settings: open/close, payments, the seller details printed on GST invoices, Razorpay keys. */
 export default function AdminShopSettings() {
@@ -27,7 +27,7 @@ export default function AdminShopSettings() {
     if (v.upi_direct === true && !upiOk) return setMsg('Type a UPI ID like chalakheluya@okaxis before switching UPI on.');
     const rows = KEYS.map((key) => ({
       key,
-      value: key === 'shop_selling' || key === 'cash_on_delivery' || key === 'upi_direct' ? v[key] === true : key === 'cod_max_rupees' ? Number(v[key] ?? 2000) || 2000 : key === 'seller_gstin' ? gstin : String(v[key] ?? '').trim(),
+      value: key === 'shop_selling' || key === 'cash_on_delivery' || key === 'upi_direct' ? v[key] === true : key === 'invoice_show_gift' ? v[key] !== false : key === 'cod_max_rupees' ? Number(v[key] ?? 2000) || 2000 : key === 'seller_gstin' ? gstin : String(v[key] ?? '').trim(),
     }));
     const { error } = await supabase!.from('site_settings').upsert(rows, { onConflict: 'key' });
     if (error) return setMsg(error.message);
@@ -119,6 +119,12 @@ export default function AdminShopSettings() {
             </select>
           </Field>
           <Field label="Invoice number prefix" hint="Invoices are numbered like CK/26-27/0001"><input className={input} value={s('invoice_prefix')} onChange={(e) => set('invoice_prefix', e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 8))} /></Field>
+        <label className="flex items-start gap-3 text-lg">
+          <input type="checkbox" className="h-6 w-6 mt-0.5" checked={v.invoice_show_gift !== false} onChange={(e) => set('invoice_show_gift', e.target.checked)} />
+          <span>Show free gifts on the GST invoice (as ₹0 lines with HSN)
+            <span className="block text-sm text-ink/60">Check with your CA how free gifts are treated for GST. Gifts are always shown on the order and the parcel label.</span>
+          </span>
+        </label>
           <Field label="Phone (also the customers’ WhatsApp help number)"><input className={input} value={s('seller_phone')} onChange={(e) => set('seller_phone', e.target.value)} /></Field>
           <Field label="Email"><input className={input} value={s('seller_email')} onChange={(e) => set('seller_email', e.target.value)} /></Field>
         </div>

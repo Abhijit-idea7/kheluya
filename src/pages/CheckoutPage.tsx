@@ -6,7 +6,7 @@ import FormField, { inputClass } from '@/components/FormField';
 import { getPublicSettings } from '@/lib/api';
 import { useAsync } from '@/lib/useAsync';
 import {
-  clearCart, getCatalog, saveLead, money, payOnline, pickLang, placeOrder, savedCustomer, saveCustomer, shopError, STATES, STATES_MR, useCart,
+  clearCart, getCatalog, giftLines, saveLead, money, payOnline, pickLang, placeOrder, savedCustomer, saveCustomer, shopError, STATES, STATES_MR, useCart,
   type Customer, type Pay,
 } from '@/lib/shop';
 import { mrDigits } from '@/lib/dates';
@@ -183,6 +183,9 @@ export default function CheckoutPage() {
           <ul className="grid gap-1.5 text-lg">
             {lines.map((l) => (
               <li key={l.id} className="flex gap-3"><span className="flex-1">{pickLang(l.p!, 'name', lang)} × {lang === 'mr' ? mrDigits(l.qty) : l.qty}</span><span>{money(l.p!.price_paise * l.qty, lang)}</span></li>
+            ))}
+            {giftLines(lines).map(({ gift, qty }) => (
+              <li key={`gift-${gift.id}`} className="flex gap-3 text-[#1F5E2A]"><span className="flex-1">🎁 {t('shop.gift.label')}: {pickLang(gift, 'name', lang)}{qty > 1 ? ` × ${lang === 'mr' ? mrDigits(qty) : qty}` : ''}</span><span className="font-bold">{money(0, lang)}</span></li>
             ))}
             <li className="flex gap-3"><span className="flex-1">{t('shop.delivery')}</span><span className="font-bold text-green">{t('shop.free')}</span></li>
             <li className="flex gap-3 border-t-2 border-line pt-2 font-heading font-extrabold text-2xl"><span className="flex-1">{t('shop.total')}</span><span>{money(total, lang)}</span></li>

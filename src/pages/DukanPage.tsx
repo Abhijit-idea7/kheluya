@@ -39,7 +39,9 @@ export default function DukanPage() {
   }
 
   const cats = data.categories.filter((c) => data.products.some((p) => p.category_id === c.id));
-  const shown = cat ? data.products.filter((p) => p.category_id === cat) : data.products;
+  const all = cat ? data.products.filter((p) => p.category_id === cat) : data.products;
+  const shown = all.filter((p) => !p.is_gift_item);
+  const giftItems = all.filter((p) => p.is_gift_item);
 
   return (
     <div className="max-w-site mx-auto px-4 sm:px-5 py-5 sm:py-8">
@@ -85,6 +87,17 @@ export default function DukanPage() {
           <ProductCard key={p.id} p={p} lang={lang} open={open} />
         ))}
       </ul>
+      {giftItems.length > 0 && (
+        <>
+          <h2 className="mt-8 text-heading-sm">{t('shop.gift.section')}</h2>
+          <p className="text-lg text-ink/70">{t('shop.gift.sectionSub')}</p>
+          <ul className="mt-3 grid gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {giftItems.map((p) => (
+              <ProductCard key={p.id} p={p} lang={lang} open={open} />
+            ))}
+          </ul>
+        </>
+      )}
     </div>
   );
 }
@@ -117,6 +130,7 @@ function ProductCard({ p, lang, open }: { p: Product; lang: 'mr' | 'en'; open: b
           <span className="font-heading font-extrabold text-2xl">{money(p.price_paise, lang)}</span>
           {p.mrp_paise && p.mrp_paise > p.price_paise && <s className="text-base sm:text-lg text-ink/55">{money(p.mrp_paise, lang)}</s>}
         </div>
+        {p.gift && !p.is_gift_item && <p className="-mt-1 text-base text-ink/70 leading-snug">🎁 {t('shop.gift.cardLine', { name: pickLang(p.gift, 'name', lang) })}</p>}
         {soon ? (
           <span className="self-start rounded-full bg-orange-soft border-2 border-ink px-3 text-base font-bold">{t('shop.soon')}</span>
         ) : !p.in_stock ? (

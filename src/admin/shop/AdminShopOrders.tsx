@@ -252,7 +252,10 @@ function OrderPanel({ orderNo, onClose, onChanged }: { orderNo: string; onClose:
                 <tbody>
                   {o.items.map((i, k) => (
                     <tr key={k} className="border-t border-line first:border-t-0">
-                      <td className="py-1.5">{i.name_mr}<span className="text-ink/50"> · HSN {i.hsn || '—'} · GST {Number(i.gst_rate)}%</span></td>
+                      <td className="py-1.5">
+                        {i.is_free_gift && <span className="mr-1.5 rounded-full bg-green text-white px-2 py-0.5 text-xs font-bold">🎁 FREE GIFT — pack it</span>}
+                        {i.name_mr}<span className="text-ink/50"> · HSN {i.hsn || '—'} · GST {Number(i.gst_rate)}%</span>
+                      </td>
                       <td className="py-1.5 text-right tabular-nums">{i.qty} × {rs(i.unit_price_paise)}</td>
                       <td className="py-1.5 text-right tabular-nums font-bold">{rs(i.line_total_paise)}</td>
                     </tr>
@@ -302,11 +305,13 @@ type Msg = { id: string; label: string; text: string };
 /** Ready Marathi messages for each stage of an order, to copy or send on WhatsApp. */
 function customerMessages(o: Detail, link: string): Msg[] {
   const hi = `नमस्कार ${o.ship.name},`;
+  const giftNames = o.items.filter((i) => i.is_free_gift).map((i) => `${i.name_mr}${i.qty > 1 ? ` × ${i.qty}` : ''}`).join(', ');
+  const giftLine = giftNames ? ` सोबत तुमची मोफत भेट: ${giftNames} 🎁` : '';
   const amt = rs(o.total_paise);
   const list: Msg[] = [
-    { id: 'received', label: 'Order received', text: `${hi} चला खेळूया कडून तुमची ऑर्डर ${o.order_no} (${amt}) मिळाली आहे. २ कामकाजाच्या दिवसांत पार्सल पाठवू. ऑर्डर कुठे आहे ते इथे पाहा: ${link}` },
+    { id: 'received', label: 'Order received', text: `${hi} चला खेळूया कडून तुमची ऑर्डर ${o.order_no} (${amt}) मिळाली आहे.${giftLine} २ कामकाजाच्या दिवसांत पार्सल पाठवू. ऑर्डर कुठे आहे ते इथे पाहा: ${link}` },
     { id: 'pay', label: 'Payment reminder', text: `${hi} चला खेळूया कडून तुमची ऑर्डर ${o.order_no} (${amt}) तयार आहे, पण पेमेंट अजून आलेले नाही. इथून पैसे भरा: ${link}` },
-    { id: 'shipped', label: 'Sent (tracking)', text: `${hi} चला खेळूया कडून तुमची ऑर्डर ${o.order_no} पाठवली आहे.${o.courier ? ` ${o.courier}` : ''}${o.tracking_no ? ` ट्रॅकिंग नंबर: ${o.tracking_no}.` : ''} साधारण ३ ते ७ दिवसांत पोहोचेल. ऑर्डर पाहा: ${link}` },
+    { id: 'shipped', label: 'Sent (tracking)', text: `${hi} चला खेळूया कडून तुमची ऑर्डर ${o.order_no} पाठवली आहे.${o.courier ? ` ${o.courier}` : ''}${o.tracking_no ? ` ट्रॅकिंग नंबर: ${o.tracking_no}.` : ''} साधारण ३ ते ७ दिवसांत पोहोचेल.${giftLine} ऑर्डर पाहा: ${link}` },
     { id: 'thanks', label: 'Delivered – thank you', text: `${hi} तुमची ऑर्डर ${o.order_no} पोहोचली असेल अशी आशा आहे. चला खेळूया कडून खरेदी केल्याबद्दल मनःपूर्वक धन्यवाद! 🙏 काही अडचण असल्यास याच नंबरवर कळवा.` },
     { id: 'cancelled', label: 'Cancelled', text: `${hi} तुमची ऑर्डर ${o.order_no} रद्द झाली आहे.${o.cancel_reason && o.cancel_reason !== 'expired' ? ` कारण: ${o.cancel_reason}.` : ''}${o.payment_status === 'refund_due' || o.payment_status === 'refunded' ? ` भरलेले ${amt} ५ ते ७ कामकाजाच्या दिवसांत परत मिळतील.` : ''} काही प्रश्न असल्यास याच नंबरवर कळवा.` },
   ];
