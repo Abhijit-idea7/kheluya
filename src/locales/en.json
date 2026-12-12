@@ -658,7 +658,10 @@
       "popTitle": "Comes with a free gift!",
       "freeWord": "free for you",
       "buyWith": "Buy now with the gift",
-      "swipeHint": "Swipe to see all {{n}} pictures"
-    }
+      "swipeHint": "Swipe to see all {{n}} pictures",
+      "everyItem": "A free gift with every item",
+      "cardShort": "{{name}} free with it"
+    },
+    "trackShort": "My order"
   }
 }
