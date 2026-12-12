@@ -650,7 +650,15 @@
       "itemNote": "Comes free with some of our products.",
       "label": "Free gift",
       "section": "Gifts",
-      "sectionSub": "The gifts that come free with our products — also sold on their own."
+      "sectionSub": "The gifts that come free with our products — also sold on their own.",
+      "sticker": "Free gift",
+      "ribbon": "🎁 Free gift!",
+      "everyCopy": "One with every copy — completely free",
+      "see": "See",
+      "popTitle": "Comes with a free gift!",
+      "freeWord": "free for you",
+      "buyWith": "Buy now with the gift",
+      "swipeHint": "Swipe to see all {{n}} pictures"
     }
   }
 }

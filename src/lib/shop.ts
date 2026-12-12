@@ -15,7 +15,7 @@ export type Product = {
 /** The free gift that comes with a product (only present when it can be given right now). */
 export type Gift = {
   id: string; slug: string; name_mr: string; name_en: string; short_mr: string; short_en: string;
-  description_mr: string; description_en: string; image: string | null; price_paise: number; sold_separately: boolean;
+  description_mr: string; description_en: string; image: string | null; images?: string[]; price_paise: number; sold_separately: boolean;
 };
 
 /** Free gifts for a set of cart lines: one per copy, grouped by gift. Matches what the server adds to the order. */

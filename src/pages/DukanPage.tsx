@@ -7,6 +7,7 @@ import { useAsync } from '@/lib/useAsync';
 import { addToCart, getCatalog, imageUrl, money, pickLang, useCart, type Product } from '@/lib/shop';
 import Illustration from '@/components/Illustration';
 import InterestButton from '@/components/InterestButton';
+import { GiftSticker } from '@/components/GiftRow';
 import { trackSite } from '@/lib/track';
 import { useEffect } from 'react';
 
@@ -116,7 +117,8 @@ function ProductCard({ p, lang, open }: { p: Product; lang: 'mr' | 'en'; open: b
   return (
     <li className="sticker overflow-hidden flex sm:flex-col">
       {/* Book covers are portrait: a 3:4 frame that shows the whole cover. On phones the cover sits on the left. */}
-      <Link to={`/dukan/${p.slug}`} className="block shrink-0 w-[40%] sm:w-full bg-[#F3ECDD] p-2 sm:p-3">
+      <Link to={`/dukan/${p.slug}`} className="relative block shrink-0 w-[40%] sm:w-full bg-[#F3ECDD] p-2 sm:p-3">
+        {p.gift && !p.is_gift_item && !soon && <GiftSticker size="sm" />}
         {p.images[0] ? (
           <img src={imageUrl(p.images[0])} alt={pickLang(p, 'name', lang)} loading="lazy" className="w-full aspect-[3/4] object-contain" />
         ) : (
@@ -130,7 +132,9 @@ function ProductCard({ p, lang, open }: { p: Product; lang: 'mr' | 'en'; open: b
           <span className="font-heading font-extrabold text-2xl">{money(p.price_paise, lang)}</span>
           {p.mrp_paise && p.mrp_paise > p.price_paise && <s className="text-base sm:text-lg text-ink/55">{money(p.mrp_paise, lang)}</s>}
         </div>
-        {p.gift && !p.is_gift_item && <p className="-mt-1 text-base text-ink/70 leading-snug">🎁 {t('shop.gift.cardLine', { name: pickLang(p.gift, 'name', lang) })}</p>}
+        {p.gift && !p.is_gift_item && !soon && (
+          <p className="-mt-0.5 self-start rounded-xl bg-green-soft border-2 border-green px-2 py-0.5 text-base font-bold text-[#1F5E2A] leading-snug">🎁 {t('shop.gift.cardLine', { name: pickLang(p.gift, 'name', lang) })}</p>
+        )}
         {soon ? (
           <span className="self-start rounded-full bg-orange-soft border-2 border-ink px-3 text-base font-bold">{t('shop.soon')}</span>
         ) : !p.in_stock ? (

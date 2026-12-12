@@ -1,36 +1,64 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Gift as GiftIcon, X } from 'lucide-react';
+import { ChevronRight, X } from 'lucide-react';
 import { imageUrl, money, pickLang, type Gift } from '@/lib/shop';
+import SwipeGallery from '@/components/SwipeGallery';
+
+/** Round "free gift" sticker for a product picture (gently wiggles now and then). */
+export function GiftSticker({ size = 'md', onClick }: { size?: 'sm' | 'md'; onClick?: () => void }) {
+  const { t } = useTranslation();
+  const big = size === 'md';
+  const body = (
+    <>
+      <span className={big ? 'text-3xl leading-none' : 'text-xl leading-none'} aria-hidden="true">🎁</span>
+      <span className={`font-heading font-extrabold leading-none ${big ? 'text-base' : 'text-[0.8rem]'}`}>{t('shop.gift.sticker')}</span>
+    </>
+  );
+  const cls = `gift-sticker absolute z-10 ${big ? 'top-3 right-3 h-24 w-24' : 'top-1.5 right-1.5 h-16 w-16'} rounded-full border-[3px] border-ink bg-green text-white shadow-[3px_3px_0_#10233F] grid place-content-center justify-items-center gap-0.5 text-center rotate-[-10deg]`;
+  return onClick ? (
+    <button type="button" onClick={onClick} className={cls} aria-label={t('shop.gift.sticker')}>{body}</button>
+  ) : (
+    <span className={cls}>{body}</span>
+  );
+}
 
 /**
- * The quiet "free gift with this order" row under the price on a product page.
- * Tapping it opens a small sheet with the gift's photo and description (and a link to its own page if it is sold).
+ * The "free gift with this order" card under the price on a product page.
+ * Tapping it (or the sticker on the picture) opens the big gift pop-up.
  */
-export default function GiftRow({ gift }: { gift: Gift }) {
+export default function GiftRow({ gift, open, onOpen, onClose, onBuy }: {
+  gift: Gift; open: boolean; onOpen: () => void; onClose: () => void; onBuy?: () => void;
+}) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language === 'en' ? 'en' : 'mr';
-  const [open, setOpen] = useState(false);
+  const pic = gift.images?.[0] ?? gift.image;
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="self-start flex items-center gap-3 rounded-2xl border-2 border-line bg-white px-3 py-2 text-left hover:border-ink">
-        {gift.image ? (
-          <img src={imageUrl(gift.image)} alt="" className="h-11 w-11 shrink-0 rounded-xl object-cover bg-cream" />
+      <button type="button" onClick={onOpen}
+        className="gift-row relative w-full flex items-center gap-3 rounded-2xl border-[3px] border-dashed border-green bg-green-soft px-3 pt-5 pb-3 text-left shadow-[3px_3px_0_#2E8A3E] active:translate-y-0.5">
+        <span className="absolute -top-3 left-3 rounded-full bg-orange text-ink border-2 border-ink px-2.5 py-0.5 text-sm font-extrabold">{t('shop.gift.ribbon')}</span>
+        {pic ? (
+          <img src={imageUrl(pic)} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover bg-white border-2 border-ink" />
         ) : (
-          <span className="grid place-items-center h-11 w-11 shrink-0 rounded-xl bg-orange-soft"><GiftIcon size={22} strokeWidth={2.4} aria-hidden="true" /></span>
+          <span className="grid place-items-center h-16 w-16 shrink-0 rounded-xl bg-white border-2 border-ink text-3xl" aria-hidden="true">🎁</span>
         )}
-        <span className="text-lg leading-snug">
-          {t('shop.gift.pageLine', { name: pickLang(gift, 'name', lang) })}
-          {gift.sold_separately && <span className="block text-base text-ink/60">{t('shop.gift.ownPrice', { amt: money(gift.price_paise, lang) })}</span>}
+        <span className="flex-1 min-w-0 leading-snug">
+          <span className="block font-heading font-extrabold text-xl">{pickLang(gift, 'name', lang)}</span>
+          <span className="block text-base">{t('shop.gift.everyCopy')}</span>
+          {gift.sold_separately && <span className="block text-sm text-ink/60">{t('shop.gift.ownPrice', { amt: money(gift.price_paise, lang) })}</span>}
         </span>
+        <span className="shrink-0 flex items-center gap-0.5 font-bold text-[#1F5E2A]">{t('shop.gift.see')}<ChevronRight size={20} strokeWidth={2.8} aria-hidden="true" /></span>
       </button>
-      {open && <GiftSheet gift={gift} onClose={() => setOpen(false)} />}
+      {open && <GiftSheet gift={gift} onClose={onClose} onBuy={onBuy} />}
     </>
   );
 }
 
-function GiftSheet({ gift, onClose }: { gift: Gift; onClose: () => void }) {
+const CONFETTI = ['🎉', '✨', '🎁', '⭐', '🎊', '✨', '🎉', '⭐'];
+
+/** The big gift pop-up: swipeable pictures, all the text, and a "buy with the gift" button. */
+function GiftSheet({ gift, onClose, onBuy }: { gift: Gift; onClose: () => void; onBuy?: () => void }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language === 'en' ? 'en' : 'mr';
   useEffect(() => {
@@ -40,25 +68,54 @@ function GiftSheet({ gift, onClose }: { gift: Gift; onClose: () => void }) {
     document.body.style.overflow = 'hidden';
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
   }, [onClose]);
-  const about = pickLang(gift, 'description', lang) || pickLang(gift, 'short', lang);
+  const pics = gift.images?.length ? gift.images : gift.image ? [gift.image] : [];
+  const short = pickLang(gift, 'short', lang);
+  const about = pickLang(gift, 'description', lang);
   return (
-    <div className="fixed inset-0 z-50 bg-ink/40" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-ink/50 grid sm:place-items-center" onClick={onClose}>
+      {/* a little burst of confetti when it opens */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 h-0 z-[60]" aria-hidden="true">
+        {CONFETTI.map((c, k) => (
+          <span key={k} className="confetti absolute text-2xl" style={{ left: `${8 + k * 11.5}%`, animationDelay: `${(k % 4) * 0.12}s` }}>{c}</span>
+        ))}
+      </div>
       <section role="dialog" aria-modal="true" aria-label={pickLang(gift, 'name', lang)} onClick={(e) => e.stopPropagation()}
-        className="absolute left-3 right-3 bottom-3 mx-auto max-w-md max-h-[calc(100%-1.5rem)] overflow-y-auto rounded-3xl border-[3px] border-ink bg-paper p-4 shadow-sticker grid gap-3">
-        <div className="flex items-start gap-3">
-          <h2 className="text-heading-sm mr-auto">🎁 {pickLang(gift, 'name', lang)}</h2>
-          <button type="button" onClick={onClose} aria-label={t('playbar.close')} className="grid place-items-center h-10 w-10 shrink-0 rounded-xl border-2 border-ink bg-paper">
-            <X size={22} strokeWidth={2.6} aria-hidden="true" />
+        className="gift-pop self-end sm:self-auto w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-[1.75rem] sm:rounded-3xl border-[3px] border-ink bg-paper shadow-sticker">
+        <div className="sticky top-0 z-10 flex items-center gap-3 bg-orange border-b-[3px] border-ink px-4 py-3">
+          <span className="text-3xl" aria-hidden="true">🎁</span>
+          <div className="mr-auto leading-tight">
+            <p className="font-heading font-extrabold text-2xl">{t('shop.gift.popTitle')}</p>
+            <p className="text-base font-semibold">{t('shop.gift.everyCopy')}</p>
+          </div>
+          <button type="button" onClick={onClose} aria-label={t('playbar.close')} className="grid place-items-center h-11 w-11 shrink-0 rounded-xl border-2 border-ink bg-paper">
+            <X size={24} strokeWidth={2.8} aria-hidden="true" />
           </button>
         </div>
-        {gift.image && <img src={imageUrl(gift.image)} alt="" className="w-full max-h-64 object-contain rounded-2xl bg-white border-2 border-line" />}
-        <p className="text-lg font-semibold">{t('shop.gift.sheetFree')}</p>
-        {about && <p className="text-lg leading-relaxed whitespace-pre-line">{about}</p>}
-        {gift.sold_separately && (
-          <Link to={`/dukan/${gift.slug}`} onClick={onClose} className="btn btn-quiet w-full">
-            {t('shop.gift.seeItem', { amt: money(gift.price_paise, lang) })}
-          </Link>
-        )}
+        <div className="p-4 grid gap-4">
+          {pics.length > 0 && (
+            <div className="rounded-2xl border-2 border-line bg-white p-2">
+              <SwipeGallery images={pics} alt={pickLang(gift, 'name', lang)} frameClass="aspect-square" />
+            </div>
+          )}
+          <div>
+            <h2 className="text-heading-md leading-tight">{pickLang(gift, 'name', lang)}</h2>
+            {gift.sold_separately && (
+              <p className="mt-1 text-lg">
+                <s className="text-ink/55">{money(gift.price_paise, lang)}</s>{' '}
+                <b className="text-[#1F5E2A]">{t('shop.gift.freeWord')}</b>
+              </p>
+            )}
+          </div>
+          {short && <p className="text-xl leading-snug">{short}</p>}
+          {about && <p className="text-lg leading-relaxed whitespace-pre-line">{about}</p>}
+          <p className="rounded-2xl bg-green-soft border-2 border-green px-3 py-2 text-lg">{t('shop.gift.sheetFree')}</p>
+          {onBuy && <button type="button" onClick={onBuy} className="btn btn-primary w-full !text-xl">{t('shop.gift.buyWith')}</button>}
+          {gift.sold_separately && (
+            <Link to={`/dukan/${gift.slug}`} onClick={onClose} className="text-center underline underline-offset-4 text-lg">
+              {t('shop.gift.seeItem', { amt: money(gift.price_paise, lang) })}
+            </Link>
+          )}
+        </div>
       </section>
     </div>
   );

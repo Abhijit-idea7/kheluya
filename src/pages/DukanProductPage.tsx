@@ -9,7 +9,8 @@ import { addToCart, getCatalog, imageUrl, money, pickLang } from '@/lib/shop';
 import Illustration from '@/components/Illustration';
 import InterestButton from '@/components/InterestButton';
 import AskButton from '@/components/AskButton';
-import GiftRow from '@/components/GiftRow';
+import GiftRow, { GiftSticker } from '@/components/GiftRow';
+import SwipeGallery from '@/components/SwipeGallery';
 import { mrDigits } from '@/lib/dates';
 
 /** One product: pictures, price, description and details, quantity, add to cart / buy now. */
@@ -22,7 +23,7 @@ export default function DukanProductPage() {
     const [s, c] = await Promise.all([getPublicSettings(), getCatalog()]);
     return { settings: s, product: c.products.find((p) => p.slug === slug) ?? null };
   }, [slug]);
-  const [img, setImg] = useState(0);
+  const [giftOpen, setGiftOpen] = useState(false);
   const [qty, setQ] = useState(1);
   const [added, setAdded] = useState(false);
 
@@ -48,6 +49,7 @@ export default function DukanProductPage() {
   };
   // Buy just this item now (the cart is left as it is)
   const buyNow = () => navigate(`/checkout?buy=${p.id}&qty=${qty}`);
+  const showGift = !!p.gift && !p.is_gift_item && !soon;
   const specs = p.specs.filter((s) => (lang === 'en' ? s.label_en || s.label_mr : s.label_mr) && (s.value_mr || s.value_en));
 
   return (
@@ -58,23 +60,23 @@ export default function DukanProductPage() {
       </Link>
       <div className="grid gap-6 lg:grid-cols-2 items-start">
         <div>
-          {/* Portrait frame: the whole cover is shown, sized so the price stays near on a phone */}
-          <div className="sticker overflow-hidden bg-[#F3ECDD] p-3 flex justify-center items-center">
-            {p.images[img] ? (
-              <img src={imageUrl(p.images[img])} alt={pickLang(p, 'name', lang)} className="h-[min(46vh,30rem)] lg:h-auto lg:max-h-[42rem] w-auto max-w-full aspect-[3/4] object-contain" />
+          {/* Portrait frame: the whole cover is shown; swipe for the other pictures */}
+          <div className="sticker overflow-hidden bg-[#F3ECDD] p-3">
+            {p.images.length ? (
+              <SwipeGallery
+                images={p.images}
+                alt={pickLang(p, 'name', lang)}
+                frameClass="h-[min(46vh,30rem)] lg:h-[40rem]"
+                overlay={showGift ? <GiftSticker onClick={() => setGiftOpen(true)} /> : null}
+              />
             ) : (
-              <Illustration name="book" alt="" eager className="h-[min(46vh,30rem)] lg:h-auto w-auto max-w-full aspect-[3/4] object-cover rounded-lg" />
+              <div className="relative flex justify-center">
+                <Illustration name="book" alt="" eager className="h-[min(46vh,30rem)] lg:h-auto w-auto max-w-full aspect-[3/4] object-cover rounded-lg" />
+                {showGift && <GiftSticker onClick={() => setGiftOpen(true)} />}
+              </div>
             )}
           </div>
-          {p.images.length > 1 && (
-            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-              {p.images.map((src, i) => (
-                <button key={src} onClick={() => setImg(i)} aria-label={`${i + 1}`} className={`shrink-0 w-16 aspect-[3/4] rounded-lg border-[3px] overflow-hidden bg-[#F3ECDD] ${i === img ? 'border-ink' : 'border-line'}`}>
-                  <img src={imageUrl(src)} alt="" className="w-full h-full object-contain" />
-                </button>
-              ))}
-            </div>
-          )}
+          {p.images.length > 1 && <ThumbHint n={p.images.length} />}
         </div>
 
         <div className="flex flex-col gap-4">
@@ -89,7 +91,7 @@ export default function DukanProductPage() {
               </>
             )}
           </div>
-          {p.gift && !p.is_gift_item && !soon && <GiftRow gift={p.gift} />}
+          {showGift && p.gift && <GiftRow gift={p.gift} open={giftOpen} onOpen={() => setGiftOpen(true)} onClose={() => setGiftOpen(false)} onBuy={can ? buyNow : undefined} />}
           {p.is_gift_item && <p className="text-base text-ink/65">🎁 {t('shop.gift.itemNote')}</p>}
           {soon && <p className="self-start rounded-full bg-orange-soft border-2 border-ink px-3 py-0.5 text-xl font-bold">{t('shop.soon')}</p>}
           {soon && (
@@ -156,4 +158,10 @@ export default function DukanProductPage() {
       {added && <p role="status" className="lg:hidden fixed left-3 right-3 bottom-24 z-30 rounded-2xl bg-green text-white text-center font-bold text-lg py-2">{t('shop.added')}</p>}
     </div>
   );
+}
+
+/** Under the gallery: a small hint that there are more pictures. */
+function ThumbHint({ n }: { n: number }) {
+  const { t, i18n } = useTranslation();
+  return <p className="mt-1 text-center text-base text-ink/60">{t('shop.gift.swipeHint', { n: i18n.language === 'en' ? n : mrDigits(n) })}</p>;
 }

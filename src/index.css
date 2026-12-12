@@ -90,6 +90,25 @@ html.text-large {
   }  .slide-up {
     animation: ck-up 0.35s ease-out both;
   }
+  /* free-gift sticker: a little wiggle every few seconds */
+  .gift-sticker { animation: gift-wiggle 4s ease-in-out 1s infinite; }
+  @keyframes gift-wiggle {
+    0%, 82%, 100% { transform: rotate(-10deg) scale(1); }
+    86% { transform: rotate(4deg) scale(1.08); }
+    90% { transform: rotate(-16deg) scale(1.08); }
+    94% { transform: rotate(-4deg) scale(1.03); }
+  }
+  .gift-pop { animation: gift-pop 0.32s cubic-bezier(.2,1.3,.4,1) both; }
+  @keyframes gift-pop { from { transform: translateY(40px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+  .confetti { top: -2rem; animation: confetti-fall 1.6s ease-in forwards; }
+  @keyframes confetti-fall {
+    0% { transform: translateY(0) rotate(0); opacity: 1; }
+    100% { transform: translateY(70vh) rotate(260deg); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gift-sticker, .gift-pop { animation: none; }
+    .confetti { display: none; }
+  }
   @keyframes ck-up {
     from { transform: translateY(120%); opacity: 0; }
     to { transform: translateY(0); opacity: 1; }
