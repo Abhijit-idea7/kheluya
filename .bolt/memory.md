@@ -15,13 +15,15 @@
 
 - React + TypeScript + Tailwind CSS; lucide-react for icons; `@/` path alias for imports
 - Senior-accessible UI: large text, high contrast, minimal clutter expected
+- Gift pop-up in shop is swipeable and displays multiple images per gift
 - Placeholder routes present (shell stage; content/routes not yet fully wired)
 
 ## Decisions, constraints & rationale
 
 - Supabase migrations live under project's `supabase/migrations` folder
-- Applied migrations to date: `shop-interest-stats` (22 Nov), UPI shop-payments, and `shop_free_gift` (12 Dec 2026)
+- Applied migrations to date: `shop-interest-stats` (22 Nov), UPI shop-payments, and `shop_free_gift` (12 Dec 2026), `shop_gift_images` (12 Dec 2026)
 - Free-gift system: products can be flagged as gift items in admin; other products link to one gift each; ordering a product auto-adds one ₹0 gift line per copy; gift stock tracked like paid stock; out-of-stock gift doesn't block the order (note left on order)
+- Gift images: catalogue detail queries now return all pictures of a gift, powering the multi-image swipeable pop-up
 - No external UI/theme/icon packages beyond lucide-react unless explicitly requested
 - Build & Publish flow expected after migrations are applied; build passes with a harmless size warning
 
