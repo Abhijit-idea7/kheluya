@@ -4,7 +4,7 @@
 
 - Mobile-first daily-puzzle web app shell with bilingual Marathi support
 - Target audience: senior citizens
-- Includes a "shop" feature area (interest stats, UPI payments planned)
+- Includes a "shop" feature area (interest stats, UPI payments, free-gift system)
 
 ## Brand personality & voice
 
@@ -19,13 +19,14 @@
 
 ## Decisions, constraints & rationale
 
-- Supabase migrations live under project's database/migrations folder
-- Newest confirmed migration: `shop-interest-stats` dated 22 Nov
+- Supabase migrations live under project's `supabase/migrations` folder
+- Applied migrations to date: `shop-interest-stats` (22 Nov), UPI shop-payments, and `shop_free_gift` (12 Dec 2026)
+- Free-gift system: products can be flagged as gift items in admin; other products link to one gift each; ordering a product auto-adds one ₹0 gift line per copy; gift stock tracked like paid stock; out-of-stock gift doesn't block the order (note left on order)
 - No external UI/theme/icon packages beyond lucide-react unless explicitly requested
-- Build & Publish flow is expected after migrations are applied
+- Build & Publish flow expected after migrations are applied; build passes with a harmless size warning
 
 ## Open questions & assumptions
 
-- Migration files requested by user may not always be synced into the workspace before the apply request (observed twice: shop migration, then UPI payments migration `20261125120000_shop_payments_upi.sql` which was not found)
-- UPI shop-payments migration content unknown; needs to be provided/synced before it can be applied
+- Migration files requested by user may not always be synced into the workspace before the apply request (observed with shop and UPI payments migrations) — check availability before applying
 - Assumption: app will eventually wire real puzzle content and shop/payment flows beyond the current shell
+- User sometimes requests strict constraints like "do not edit any files" during migration applies — honor these
