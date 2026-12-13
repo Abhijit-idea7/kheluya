@@ -3,16 +3,15 @@ import { savedOrders } from '@/lib/shop';
 
 /**
  * Gentle shop suggestions for puzzle players — one shared rule for every place they appear:
- * - at most once every 3 days on a phone (the finish card);
- * - "नको" (no thanks) hides suggestions for 7 days, on the finish card and the puzzle list alike;
- * - nothing for 7 days after an order from this phone;
+ * - the finish card can carry it after every puzzle finished;
+ * - "नको" (no thanks) hides suggestions for 3 days, on the finish card and the puzzle list alike;
+ * - nothing for 3 days after an order from this phone;
  * - never while playing (only on the finish card after a fresh finish, and on the puzzle list).
  * Where a shop visit came from is remembered for the visit (?s=fin / ?s=lib) so Stats can show what sells.
  */
 const KEY = 'ck-shop-nudge';
-const GAP = 3 * 86400000;
-const NO_FOR = 7 * 86400000;
-const AFTER_ORDER = 7 * 86400000;
+const NO_FOR = 3 * 86400000;
+const AFTER_ORDER = 3 * 86400000;
 const SRC_KEY = 'ck-shop-src';
 export const PROMO_SOURCES = ['fin', 'lib'] as const;
 
@@ -38,7 +37,6 @@ const boughtRecently = () => savedOrders().some((o) => Date.now() - (o.at || 0) 
 export function finishPromoAllowed(): boolean {
   const s = read();
   if (s.noUntil && Date.now() < s.noUntil) return false;
-  if (s.shownAt && Date.now() - s.shownAt < GAP) return false;
   return !boughtRecently();
 }
 /** May the puzzle list show its small shop card? (Quiet, so it is not limited to every 3 days.) */

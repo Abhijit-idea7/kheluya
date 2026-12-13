@@ -9,7 +9,7 @@ import { listPromoAllowed, promotable, sayNoToPromo } from '@/lib/shopPromo';
 
 /**
  * One small, quiet "from our shop" card on the puzzle list. One product at a time (changes each visit),
- * with a ✕ that hides shop suggestions for 7 days. Hidden for 7 days after an order from this phone.
+ * with a ✕ that hides shop suggestions for 3 days. Hidden for 3 days after an order from this phone.
  */
 export default function ShopShelf() {
   const { t, i18n } = useTranslation();
