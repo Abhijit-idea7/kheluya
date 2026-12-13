@@ -4,6 +4,7 @@ import App from './App.tsx';
 import ErrorScreen from './components/ErrorScreen';
 import './i18n';
 import './index.css';
+import { moveShopToMainSite, receiveCarriedCart } from './lib/shopDomain';
 
 // Tidy the address after a self-repair reload (?_r=…)
 try {
@@ -16,7 +17,11 @@ try {
   /* ignore */
 }
 
-createRoot(document.getElementById('root')!).render(
+// Shop pages always run on chalakheluya.com (the website registered with Razorpay)
+const leaving = moveShopToMainSite();
+receiveCarriedCart();
+
+if (!leaving) createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorScreen>
       <App />
