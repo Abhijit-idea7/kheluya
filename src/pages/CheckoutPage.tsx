@@ -11,6 +11,7 @@ import {
 } from '@/lib/shop';
 import { mrDigits } from '@/lib/dates';
 import AskButton from '@/components/AskButton';
+import { shopSource } from '@/lib/shopPromo';
 
 const EMPTY: Customer = { name: '', phone: '', email: '', address: { line1: '', line2: '', landmark: '', city: '', state: 'Maharashtra', pincode: '' } };
 
@@ -105,7 +106,7 @@ export default function CheckoutPage() {
     const clean: Customer = { ...c, phone: digits, address: { ...c.address, pincode: c.address.pincode.replace(/\s/g, '') } };
     saveCustomer(clean);
     try {
-      const r = await placeOrder(clean, lines.map(({ id, qty }) => ({ id, qty })), method, note.trim());
+      const r = await placeOrder(clean, lines.map(({ id, qty }) => ({ id, qty })), method, note.trim(), shopSource());
       setPlacing(true);
       if (!buyId) clearCart();
       if (r.payment === 'razorpay') {

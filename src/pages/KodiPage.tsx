@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Check, Play, Shuffle } from 'lucide-react';
 import Tile from '@/components/Tile';
+import ShopShelf from '@/components/ShopShelf';
 import { getLivePuzzles } from '@/lib/api';
 import { useAsync } from '@/lib/useAsync';
 import { pick, type Lang, type Puzzle } from '@/lib/types';
@@ -103,6 +104,8 @@ export default function KodiPage() {
               <ul className="grid gap-2.5">{half.slice(0, 3).map(row)}</ul>
             </>
           )}
+
+          <ShopShelf />
 
           <h2 className="mt-7 mb-2.5 text-xl font-bold">{t('lib.all')}</h2>
           <ul className="grid gap-2.5">{list.slice(0, shown).map(row)}</ul>

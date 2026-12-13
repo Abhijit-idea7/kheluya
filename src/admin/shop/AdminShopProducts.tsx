@@ -4,6 +4,8 @@ import { btnPrimary, btnQuiet, Card, Field, input } from '@/admin/ui';
 import { shrinkBoth } from '@/lib/imageShrink';
 import { rpc, rs } from '@/admin/shop/rpc';
 import { imageUrl, type Spec } from '@/lib/shop';
+import { getTypes } from '@/lib/api';
+import type { PuzzleType } from '@/lib/types';
 
 type Cat = { id: string; slug: string; name_mr: string; name_en: string; sort_order: number; is_active: boolean };
 type Prod = {
@@ -12,6 +14,7 @@ type Prod = {
   weight_g: number | null; stock: number | null; max_per_order: number; images: string[]; specs: Spec[]; is_active: boolean;
   coming_soon: boolean; sort_order: number; sold?: number;
   is_gift_item: boolean; gift_product_id: string | null; given?: number; gift_name?: string | null; gift_problem?: string | null;
+  promo_type_ids?: string[]; promo_line_mr?: string;
 };
 const BLANK: Prod = {
   slug: '', category_id: null, name_mr: '', name_en: '', short_mr: '', short_en: '', description_mr: '', description_en: '',
@@ -209,6 +212,11 @@ function ProductEditor({ p: start, cats, gifts, onDone }: { p: Prod; cats: Cat[]
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const set = <K extends keyof Prod>(k: K, v: Prod[K]) => setP({ ...p, [k]: v });
+  const [types, setTypes] = useState<PuzzleType[]>([]);
+  useEffect(() => {
+    getTypes().then(setTypes).catch(() => setTypes([]));
+  }, []);
+  const promoIds = p.promo_type_ids ?? [];
 
   const upload = async (files: FileList | null) => {
     if (!files?.length) return;
@@ -346,6 +354,36 @@ function ProductEditor({ p: start, cats, gifts, onDone }: { p: Prod; cats: Cat[]
         )}
         {!p.is_gift_item && gifts.length === 0 && <p className="text-sm text-ink/60">No gift items yet. Add a product and tick “Gift item” first.</p>}
       </Card>
+
+      {!p.is_gift_item && (
+        <Card className="grid gap-3">
+          <h3 className="font-bold text-lg">📣 Suggest to players</h3>
+          <p className="text-sm text-ink/60">
+            After a player finishes a puzzle, the finish card may show one quiet line about a product — at most once every 3 days per phone,
+            never after they tap “No thanks” (30 days), and not for 30 days after they order. The puzzle list also shows one small shop card.
+          </p>
+          <div>
+            <p className="font-semibold">Suggest after these puzzle types</p>
+            <p className="text-sm text-ink/60 mb-1.5">Tick none to suggest it after any puzzle (when no product is made for that type).</p>
+            <div className="grid gap-1.5 sm:grid-cols-2">
+              {types.map((ty) => (
+                <label key={ty.id} className="flex items-center gap-3 text-lg">
+                  <input
+                    type="checkbox"
+                    className="h-6 w-6"
+                    checked={promoIds.includes(ty.id)}
+                    onChange={(e) => set('promo_type_ids', e.target.checked ? [...promoIds, ty.id] : promoIds.filter((x) => x !== ty.id))}
+                  />
+                  {ty.name_mr} <span className="text-sm text-ink/50">{ty.name_en}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+          <Field label="Line on the finish card (Marathi, optional)" hint="Leave empty for: आवडलं? हे कागदावरही खेळता येतं — <name>. “🎁 सोबत मोफत भेट” is added when it has a gift.">
+            <input className={input} maxLength={160} value={p.promo_line_mr ?? ''} onChange={(e) => set('promo_line_mr', e.target.value)} />
+          </Field>
+        </Card>
+      )}
 
       {msg && <p className="font-bold text-[#8A1C14]">{msg}</p>}
       <div className="flex gap-3">

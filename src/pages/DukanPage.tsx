@@ -8,6 +8,7 @@ import { addToCart, getCatalog, imageUrl, money, pickLang, useCart, type Product
 import Illustration from '@/components/Illustration';
 import InterestButton from '@/components/InterestButton';
 import { GiftSticker } from '@/components/GiftRow';
+import { noteShopSource } from '@/lib/shopPromo';
 import { trackSite } from '@/lib/track';
 import { useEffect } from 'react';
 
@@ -23,7 +24,7 @@ export default function DukanPage() {
   const cart = useCart();
   const count = cart.reduce((n, l) => n + l.qty, 0);
   useEffect(() => {
-    if (data) trackSite('shop_view');
+    if (data) trackSite('shop_view', noteShopSource());
   }, [data]);
 
   if (loading) return <div className="max-w-site mx-auto px-4 py-10"><div className="sticker h-72 animate-pulse" aria-hidden="true" /></div>;

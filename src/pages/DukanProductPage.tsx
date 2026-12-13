@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { trackSite } from '@/lib/track';
+import { noteShopSource } from '@/lib/shopPromo';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Minus, Plus, RotateCcw, ShoppingCart, Truck, Wallet } from 'lucide-react';
@@ -26,6 +28,11 @@ export default function DukanProductPage() {
   const [giftOpen, setGiftOpen] = useState(false);
   const [qty, setQ] = useState(1);
   const [added, setAdded] = useState(false);
+  // count the visit, remembering where it came from (finish card / puzzle list)
+  const found = !!data?.product;
+  useEffect(() => {
+    if (found) trackSite('shop_view', noteShopSource());
+  }, [found, slug]);
 
   if (loading) return <div className="max-w-site mx-auto px-4 py-10"><div className="sticker h-96 animate-pulse" aria-hidden="true" /></div>;
   const p = data?.product;

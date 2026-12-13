@@ -10,7 +10,7 @@ export type Product = {
   id: string; slug: string; category_id: string | null; name_mr: string; name_en: string; short_mr: string; short_en: string;
   description_mr: string; description_en: string; price_paise: number; mrp_paise: number | null; images: string[]; specs: Spec[];
   max_per_order: number; coming_soon: boolean; in_stock: boolean; few_left: boolean;
-  is_gift_item?: boolean; gift?: Gift | null;
+  is_gift_item?: boolean; gift?: Gift | null; promo_type_ids?: string[]; promo_line_mr?: string;
 };
 /** The free gift that comes with a product (only present when it can be given right now). */
 export type Gift = {
@@ -170,13 +170,14 @@ export function shopError(e: unknown): { code: string; detail: string } {
   const hit = /([A-Z_]{4,})(?::(.*))?/.exec(m);
   return hit ? { code: hit[1], detail: (hit[2] ?? '').trim() } : { code: 'UNKNOWN', detail: m };
 }
-export async function placeOrder(c: Customer, lines: CartLine[], payment: Pay, note: string): Promise<PlaceResult> {
+export async function placeOrder(c: Customer, lines: CartLine[], payment: Pay, note: string, source?: string | null): Promise<PlaceResult> {
   if (!supabase) throw new Error('OFFLINE');
   const { data, error } = await supabase.rpc('shop_place_order', {
     p: {
       items: lines.map((l) => ({ product_id: l.id, qty: l.qty })),
       payment,
       note,
+      source: source ?? undefined,
       customer: { name: c.name, phone: c.phone, email: c.email },
       address: c.address,
       player_id: playerId(),

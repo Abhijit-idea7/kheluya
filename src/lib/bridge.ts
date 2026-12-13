@@ -73,6 +73,11 @@ export function bridgeScript(shortLink: string, storagePrefix = ''): string {
         '.ck-next-more{display:block;margin:10px auto 0;min-height:44px;background:none;border:0;color:#10233F;font:700 18px Mukta,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}' +
         '.ck-join{margin-top:10px;padding-top:10px;border-top:2px dashed #D9D0BB}.ck-join.only{margin-top:0;padding-top:0;border-top:0}' +
         '.ck-join-go{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:2px solid #10233F;border-radius:14px;background:#1DA851;color:#fff;box-shadow:0 2px 0 #10233F;font:700 17px Mukta,"Baloo 2",sans-serif;text-decoration:none}' +
+        '.ck-shop{margin-top:10px;padding:10px 10px 8px;border-top:2px dashed #D9D0BB;display:flex;align-items:center;gap:10px;text-align:left}' +
+        '.ck-shop img{width:44px;height:58px;object-fit:contain;border-radius:6px;background:#F3ECDD;flex:none}' +
+        '.ck-shop-t{flex:1;min-width:0;font:600 16px/1.3 Mukta,sans-serif;color:#10233F}' +
+        '.ck-shop-go{flex:none;min-height:42px;padding:0 12px;border:2px solid #10233F;border-radius:12px;background:#fff;color:#10233F;font:700 16px Mukta,sans-serif;cursor:pointer}' +
+        '.ck-shop-no{display:block;margin:2px auto 0;min-height:32px;background:none;border:0;color:#10233F;opacity:.6;font:600 14px Mukta,sans-serif;text-decoration:underline;cursor:pointer}' +
         '.ck-next-x{width:36px;height:36px;border-radius:10px;border:2px solid #10233F;background:#fff;color:#10233F;font-weight:800;cursor:pointer}' +
         // The puzzle's own share buttons: smaller, so "आणखी खेळा" stands out
         '.cks{min-height:44px!important;padding:5px 4px!important;font-size:13px!important;gap:2px!important;box-shadow:0 2px 0 #10233f!important}.cks svg{width:19px!important;height:19px!important}' +
@@ -88,6 +93,17 @@ export function bridgeScript(shortLink: string, storagePrefix = ''): string {
       b.onclick = function(){ go(String(d.to)); }; box.appendChild(b);
       if (d.more) { var m = document.createElement('button'); m.type = 'button'; m.className = 'ck-next-more'; m.textContent = String(d.more);
         m.onclick = function(){ go('/kodi'); }; box.appendChild(m); }
+    }
+    if (d.shop && String(d.shop.to).indexOf('/dukan/') === 0) {
+      var sw = document.createElement('div');
+      var sr = document.createElement('div'); sr.className = 'ck-shop';
+      if (d.shop.img) { var si = document.createElement('img'); si.src = String(d.shop.img); si.alt = ''; si.loading = 'lazy'; sr.appendChild(si); }
+      var stt = document.createElement('div'); stt.className = 'ck-shop-t'; stt.textContent = String(d.shop.text || ''); sr.appendChild(stt);
+      var sg = document.createElement('button'); sg.type = 'button'; sg.className = 'ck-shop-go'; sg.textContent = String(d.shop.cta || '');
+      sg.onclick = function(){ go(String(d.shop.to)); }; sr.appendChild(sg); sw.appendChild(sr);
+      var sn = document.createElement('button'); sn.type = 'button'; sn.className = 'ck-shop-no'; sn.textContent = String(d.shop.no || '');
+      sn.onclick = function(){ post({ type: 'shopNo' }); sw.remove(); }; sw.appendChild(sn);
+      box.appendChild(sw);
     }
     if (d.join && String(d.join.href).indexOf('https://chat.whatsapp.com/') === 0) {
       var j = document.createElement('div'); j.className = 'ck-join' + (d.type === 'join' && !d.kicker ? ' only' : '');

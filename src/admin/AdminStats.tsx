@@ -428,6 +428,48 @@ function Shop({ from, to }: { from: string; to: string }) {
           </div>
         </div>
       )}
+      <PromoSources from={from} to={to} />
+    </div>
+  );
+}
+
+/** Where shop visits and orders came from: the finish card, the puzzle list, or elsewhere. */
+function PromoSources({ from, to }: { from: string; to: string }) {
+  const [rows, setRows] = useState<{ source: string; visitors: number; orders: number; paid: number }[] | null>(null);
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    let alive = true;
+    setRows(null); setErr('');
+    supabase!.rpc('admin_shop_promo_stats', { p_from: from, p_to: to }).then(({ data, error }) => {
+      if (!alive) return;
+      if (error) return setErr(error.message.includes('admin_shop_promo_stats') ? 'Where shoppers came from: the new database step has not been applied yet.' : error.message);
+      setRows(((data ?? []) as any[]).map((r) => ({ source: r.source, visitors: Number(r.visitors) || 0, orders: Number(r.orders) || 0, paid: Number(r.paid_paise) || 0 })));
+    });
+    return () => { alive = false; };
+  }, [from, to]);
+  const label: Record<string, string> = { fin: 'Finish card (after a puzzle)', lib: 'Puzzle list card', other: 'Everything else (shop menu, links, WhatsApp)' };
+  const order = ['fin', 'lib', 'other'];
+  return (
+    <div className="mt-6">
+      <h3 className="text-lg font-bold">Where shoppers came from</h3>
+      <p className="text-sm text-ink/55 mb-2">Visitors to shop pages and orders placed, by where they tapped. Counting starts from this update.</p>
+      {err && <p className="font-bold text-[#8A1C14]">{err}</p>}
+      {!err && !rows && <p className="animate-pulse">Loading…</p>}
+      {rows && (
+        <div className="grid gap-2">
+          {order.map((k) => {
+            const r = rows.find((x) => x.source === k) ?? { source: k, visitors: 0, orders: 0, paid: 0 };
+            return (
+              <div key={k} className="rounded-xl border-2 border-ink/10 bg-white p-3">
+                <div className="font-bold">{label[k]}</div>
+                <div className="text-base">
+                  {n(r.visitors)} visitors · {n(r.orders)} orders ({pct(r.orders, r.visitors)}) · ₹{n(Math.round(r.paid / 100))} paid
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

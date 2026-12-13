@@ -8,6 +8,8 @@ import { randomUnplayed } from '@/lib/next';
 import MenuButton from '@/components/MenuButton';
 import ReminderSheet from '@/components/ReminderSheet';
 import { finishOffer } from '@/lib/push';
+import { finishPromoAllowed, markPromoShown, pickPromo, sayNoToPromo } from '@/lib/shopPromo';
+import { getCatalog, imageUrl, pickLang } from '@/lib/shop';
 import { myTime, saveMyTime } from '@/lib/myTimes';
 import { formatDuration, istToday, mrDigits, prettyDate } from '@/lib/dates';
 import { publicFileUrl } from '@/lib/supabase';
@@ -128,7 +130,7 @@ export default function KhelPage({ num, today = false }: { num: number; today?: 
     // After finishing: a big "आणखी खेळा" (a random puzzle not played yet), a small "सर्व कोडी" link and
     // the WhatsApp community, under the result. Nothing starts by itself.
     const isToday = today || puzzle.live_date === istToday();
-    const offerNext = async () => {
+    const offerNext = async (shopOk = false) => {
       const href = communityRef.current;
       const join = href ? { cta: t('community.cta'), href } : null;
       let p: Puzzle | null = null;
@@ -137,12 +139,34 @@ export default function KhelPage({ num, today = false }: { num: number; today?: 
       } catch {
         /* no next puzzle is fine */
       }
+      // One quiet shop line, only after a fresh finish and within the shared limit (see lib/shopPromo)
+      let shop: { text: string; cta: string; to: string; img: string; no: string } | null = null;
+      if (shopOk && settingsRef.current?.shop_selling === true && finishPromoAllowed()) {
+        try {
+          const pick = pickPromo((await getCatalog()).products, puzzle.type_id);
+          if (pick) {
+            const name = pickLang(pick, 'name', lang);
+            const line = (lang === 'mr' && pick.promo_line_mr) || t('promo.finishLine', { name });
+            shop = {
+              text: `${line}${pick.gift ? ` ${t('promo.withGift')}` : ''}`,
+              cta: t('promo.see'),
+              to: `/dukan/${pick.slug}?s=fin`,
+              img: pick.images[0] ? imageUrl(pick.images[0], 'sm') : '',
+              no: t('promo.no'),
+            };
+            markPromoShown();
+          }
+        } catch {
+          /* the shop line is optional */
+        }
+      }
       const win = frameRef.current?.contentWindow;
       if (!win) return;
       win.postMessage(
         {
           __ckHost: 1,
           type: 'next',
+          shop,
           kicker: isToday ? t('finish.tomorrow') : '',
           cta: p ? t('finish.more') : t('finish.all'),
           to: p ? `/khel/${p.number}?from=nx` : '/kodi',
@@ -170,7 +194,11 @@ export default function KhelPage({ num, today = false }: { num: number; today?: 
       }
       if (m.type === 'navigate') {
         const to = String((m as { to?: string }).to ?? '');
-        if (/^\/khel\/\d+(\?from=(nx|lv|fy|qk))?$/.test(to) || to === '/kodi') navigate(to);
+        if (/^\/khel\/\d+(\?from=(nx|lv|fy|qk))?$/.test(to) || to === '/kodi' || /^\/dukan\/[a-z0-9-]+\?s=fin$/.test(to)) navigate(to);
+        return;
+      }
+      if (m.type === 'shopNo') {
+        sayNoToPromo();
         return;
       }
       if (m.type === 'started') { progressRef.current.started = true; touchPuzzle(puzzle.number); }
@@ -206,9 +234,14 @@ export default function KhelPage({ num, today = false }: { num: number; today?: 
         progressRef.current.completed = true;
         setNudge(false);
         markDone(pid);
-        offerNext();
-        // a moment to enjoy the result first, then the small strip
-        finishOffer(settingsRef.current?.push_on === true, communityRef.current).then((k) => k && setTimeout(() => setAskRemind(k), 2500));
+        // The reminder strip and the shop line never come together: the reminder goes first.
+        finishOffer(settingsRef.current?.push_on === true, communityRef.current).then(
+          (k) => {
+            offerNext(!k);
+            if (k) setTimeout(() => setAskRemind(k), 2500); // a moment to enjoy the result first
+          },
+          () => offerNext(false),
+        );
         if (!startedSent) {
           startedSent = true;
           track({ puzzle_id: pid, session_id: sessionId, event: 'started' });

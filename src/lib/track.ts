@@ -139,7 +139,7 @@ export function trackArrival(puzzleId: string, sessionId: string, ref: string | 
 
 /** Page-level counting that is not about one puzzle (e.g. the shop page). Never throws. */
 const SITE_SESSION = uuid();
-export function trackSite(event: 'shop_view' | 'book_form_start'): void {
+export function trackSite(event: 'shop_view' | 'book_form_start', ref?: string | null): void {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
     if (import.meta.env.DEV) console.info('[ck-track]', event);
     return;
@@ -149,7 +149,7 @@ export function trackSite(event: 'shop_view' | 'book_form_start'): void {
       method: 'POST',
       keepalive: true,
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify({ player_id: playerId(), session_id: SITE_SESSION, event }),
+      body: JSON.stringify({ player_id: playerId(), session_id: SITE_SESSION, event, ...(ref ? { ref } : {}) }),
     }).catch(() => {});
   } catch {
     /* never let counting break the page */

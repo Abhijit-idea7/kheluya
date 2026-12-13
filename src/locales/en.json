@@ -663,5 +663,13 @@
       "cardShort": "{{name}} free with it"
     },
     "trackShort": "My order"
+  },
+  "promo": {
+    "finishLine": "Enjoyed it? Play on paper too — {{name}}",
+    "withGift": "🎁 with a free gift",
+    "see": "See →",
+    "no": "No thanks",
+    "shelfLabel": "From our shop",
+    "shelfHide": "Hide this"
   }
 }
