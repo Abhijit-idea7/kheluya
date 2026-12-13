@@ -360,7 +360,7 @@ function ProductEditor({ p: start, cats, gifts, onDone }: { p: Prod; cats: Cat[]
           <h3 className="font-bold text-lg">📣 Suggest to players</h3>
           <p className="text-sm text-ink/60">
             After a player finishes a puzzle, the finish card may show one quiet line about a product — at most once every 3 days per phone,
-            never after they tap “No thanks” (30 days), and not for 30 days after they order. The puzzle list also shows one small shop card.
+            not for 7 days after they tap “No thanks”, and not for 7 days after they order. The puzzle list also shows one small shop card.
           </p>
           <div>
             <p className="font-semibold">Suggest after these puzzle types</p>
