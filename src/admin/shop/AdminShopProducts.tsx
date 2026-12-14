@@ -4,8 +4,6 @@ import { btnPrimary, btnQuiet, Card, Field, input } from '@/admin/ui';
 import { shrinkBoth } from '@/lib/imageShrink';
 import { rpc, rs } from '@/admin/shop/rpc';
 import { imageUrl, type Spec } from '@/lib/shop';
-import { getTypes } from '@/lib/api';
-import type { PuzzleType } from '@/lib/types';
 
 type Cat = { id: string; slug: string; name_mr: string; name_en: string; sort_order: number; is_active: boolean };
 type Prod = {
@@ -212,11 +210,6 @@ function ProductEditor({ p: start, cats, gifts, onDone }: { p: Prod; cats: Cat[]
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const set = <K extends keyof Prod>(k: K, v: Prod[K]) => setP({ ...p, [k]: v });
-  const [types, setTypes] = useState<PuzzleType[]>([]);
-  useEffect(() => {
-    getTypes().then(setTypes).catch(() => setTypes([]));
-  }, []);
-  const promoIds = p.promo_type_ids ?? [];
 
   const upload = async (files: FileList | null) => {
     if (!files?.length) return;
@@ -360,26 +353,9 @@ function ProductEditor({ p: start, cats, gifts, onDone }: { p: Prod; cats: Cat[]
           <h3 className="font-bold text-lg">📣 Suggest to players</h3>
           <p className="text-sm text-ink/60">
             After a player finishes a puzzle, the finish card shows one quiet line about a product (every finish) — but not for 3 days after they tap “No thanks”,
-            not for 3 days after they order, and not on the finish where the reminder strip appears. The puzzle list also shows one small shop card.
+            not for 3 days after they order, and not on the finish where the reminder strip appears. The puzzle list also shows one small shop card. Products take turns.
           </p>
-          <div>
-            <p className="font-semibold">Suggest after these puzzle types</p>
-            <p className="text-sm text-ink/60 mb-1.5">Tick none to suggest it after any puzzle (when no product is made for that type).</p>
-            <div className="grid gap-1.5 sm:grid-cols-2">
-              {types.map((ty) => (
-                <label key={ty.id} className="flex items-center gap-3 text-lg">
-                  <input
-                    type="checkbox"
-                    className="h-6 w-6"
-                    checked={promoIds.includes(ty.id)}
-                    onChange={(e) => set('promo_type_ids', e.target.checked ? [...promoIds, ty.id] : promoIds.filter((x) => x !== ty.id))}
-                  />
-                  {ty.name_mr} <span className="text-sm text-ink/50">{ty.name_en}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-          <Field label="Line on the finish card (Marathi, optional)" hint="Leave empty for: आवडलं? हे कागदावरही खेळता येतं — <name>. “🎁 सोबत मोफत भेट” is added when it has a gift.">
+          <Field label="Line on the finish card (Marathi, optional)" hint="Leave empty to use one of 5 ready lines, picked at random (e.g. आज कोडं छान सोडवलंत! आता घरच्यांसोबत खेळून पाहा — <name>). If you type a line, this product always uses it. “🎁 सोबत मोफत भेट” is added when it has a gift.">
             <input className={input} maxLength={160} value={p.promo_line_mr ?? ''} onChange={(e) => set('promo_line_mr', e.target.value)} />
           </Field>
         </Card>

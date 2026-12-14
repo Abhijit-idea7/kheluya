@@ -55,14 +55,23 @@ export function sayNoToPromo(): void {
 export function promotable(products: Product[]): Product[] {
   return products.filter((p) => !p.is_gift_item && !p.coming_soon && p.in_stock);
 }
-/** The product to suggest after a puzzle of this type: one made for this type, else one made for any type. */
-export function pickPromo(products: Product[], typeId?: string | null): Product | null {
+const ROT_KEY = 'ck-shop-rot';
+/** The next product in turn: products take turns, one after another, on each phone. */
+export function nextPromo(products: Product[]): Product | null {
   const ok = promotable(products);
-  const forType = typeId ? ok.filter((p) => (p.promo_type_ids ?? []).includes(typeId)) : [];
-  const any = ok.filter((p) => !(p.promo_type_ids ?? []).length);
-  const pool = forType.length ? forType : any;
-  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+  if (!ok.length) return null;
+  let n = 0;
+  try {
+    n = Number(localStorage.getItem(ROT_KEY) || 0) || 0;
+    localStorage.setItem(ROT_KEY, String(n + 1));
+  } catch {
+    n = Math.floor(Math.random() * ok.length);
+  }
+  return ok[n % ok.length];
 }
+/** Number of ready-made finish-card lines (promo.line1 … promo.lineN); one is picked at random each time. */
+export const PROMO_LINES = 5;
+export const randomLineKey = () => `promo.line${1 + Math.floor(Math.random() * PROMO_LINES)}`;
 
 /** On a shop page: remember where this visit came from (finish card / puzzle list). Returns the tag, if any. */
 export function noteShopSource(): string | null {

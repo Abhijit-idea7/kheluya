@@ -665,11 +665,15 @@
     "trackShort": "My order"
   },
   "promo": {
-    "finishLine": "Enjoyed it? Play on paper too — {{name}}",
     "withGift": "🎁 with a free gift",
     "see": "See →",
     "no": "No thanks",
     "shelfLabel": "From our shop",
-    "shelfHide": "Hide this"
+    "shelfHide": "Hide this",
+    "line1": "Nicely solved today! Now try playing with family — {{name}}",
+    "line2": "Love puzzles? Our shop has games too — {{name}}",
+    "line3": "A break from the screen, a game in hand — {{name}}",
+    "line4": "One more game — chat, laughs and fun — {{name}}",
+    "line5": "Let's play — now at the table! — {{name}}"
   }
 }

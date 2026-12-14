@@ -8,7 +8,7 @@ import { randomUnplayed } from '@/lib/next';
 import MenuButton from '@/components/MenuButton';
 import ReminderSheet from '@/components/ReminderSheet';
 import { finishOffer } from '@/lib/push';
-import { finishPromoAllowed, markPromoShown, pickPromo, sayNoToPromo } from '@/lib/shopPromo';
+import { finishPromoAllowed, markPromoShown, nextPromo, randomLineKey, sayNoToPromo } from '@/lib/shopPromo';
 import { getCatalog, imageUrl, pickLang } from '@/lib/shop';
 import { myTime, saveMyTime } from '@/lib/myTimes';
 import { formatDuration, istToday, mrDigits, prettyDate } from '@/lib/dates';
@@ -143,10 +143,10 @@ export default function KhelPage({ num, today = false }: { num: number; today?: 
       let shop: { text: string; cta: string; to: string; img: string; no: string } | null = null;
       if (shopOk && settingsRef.current?.shop_selling === true && finishPromoAllowed()) {
         try {
-          const pick = pickPromo((await getCatalog()).products, puzzle.type_id);
+          const pick = nextPromo((await getCatalog()).products);
           if (pick) {
             const name = pickLang(pick, 'name', lang);
-            const line = (lang === 'mr' && pick.promo_line_mr) || t('promo.finishLine', { name });
+            const line = (lang === 'mr' && pick.promo_line_mr) || t(randomLineKey(), { name });
             shop = {
               text: `${line}${pick.gift ? ` ${t('promo.withGift')}` : ''}`,
               cta: t('promo.see'),

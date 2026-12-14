@@ -5,10 +5,10 @@ import { X } from 'lucide-react';
 import { getPublicSettings } from '@/lib/api';
 import { useAsync } from '@/lib/useAsync';
 import { getCatalog, imageUrl, money, pickLang, type Product } from '@/lib/shop';
-import { listPromoAllowed, promotable, sayNoToPromo } from '@/lib/shopPromo';
+import { listPromoAllowed, nextPromo, sayNoToPromo } from '@/lib/shopPromo';
 
 /**
- * One small, quiet "from our shop" card on the puzzle list. One product at a time (changes each visit),
+ * One small, quiet "from our shop" card on the puzzle list. One product at a time (products take turns),
  * with a ✕ that hides shop suggestions for 3 days. Hidden for 3 days after an order from this phone.
  */
 export default function ShopShelf() {
@@ -19,8 +19,7 @@ export default function ShopShelf() {
     if (hidden) return null;
     const [s, c] = await Promise.all([getPublicSettings(), getCatalog()]);
     if (s.shop_selling !== true) return null;
-    const ok = promotable(c.products);
-    return ok.length ? ok[Math.floor(Math.random() * ok.length)] : null;
+    return nextPromo(c.products);
   }, []);
 
   if (hidden || !data) return null;
